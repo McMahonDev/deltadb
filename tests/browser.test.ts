@@ -1,16 +1,17 @@
 /** Real browsers (Playwright): Chromium and WebKit. SQLite WASM on OPFS, many tabs, one database owner, failover. */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { after, afterEach, before, describe, test } from "node:test";
 import type { BrowserContext, Page } from "playwright";
-import { buildApp, launch, serve, type BrowserName } from "./browser/harness.ts";
+import { buildApp, launch, serve, slot, type BrowserName } from "./browser/harness.ts";
 import { generateLeague } from "../examples/benchwarmer-league/generate.ts";
 import { generateSport } from "../examples/benchwarmer-league/sport-generate.ts";
 import { rpc, sleep, startWorkerd, type Hub } from "./workerd/harness.ts";
 import { mailboxPlan, messageBatches, smallSpec } from "../examples/mail-proving-ground/generate.ts";
 
 const only = process.env.BROWSER as BrowserName | undefined;
-const persist = new URL("../.tmp/browser-hub-state", import.meta.url).pathname;
+const persist = new URL("../.tmp/browser-hub-state" + slot, import.meta.url).pathname;
 let hub: Hub, app: { url: string; stop(): void };
 const uid = () => Math.random().toString(36).slice(2, 8);
 
@@ -54,6 +55,37 @@ for (const name of (only ? [only] : ["chromium", "webkit"]) as BrowserName[]) {
       const caps = await p.evaluate(async () => ({ locks: !!navigator.locks, bc: typeof BroadcastChannel, opfs: !!navigator.storage?.getDirectory, secure: isSecureContext, sharedWorker: typeof SharedWorker }));
       assert.deepEqual({ ...caps, sharedWorker: undefined }, { locks: true, bc: "function", opfs: true, secure: true, sharedWorker: undefined });
       await p.close();
+    });
+
+    test("storage: OPFS where the browser has synchronous handles, snapshots where it does not", async () => {
+      const p = await tab("kind" + uid());
+      const kind = await p.evaluate(async () => (await (window as any).delta.stats()).storage);
+      const old = !!process.env.NO_OPFS || (name === "chromium" && parseInt(version) < 108);
+      assert.equal(kind, old ? "snapshots" : "opfs-sahpool");
+    });
+
+    test("crash: a write that was answered is there after the browser process dies, still queued for the hub", { skip: name !== "chromium" && "WebKit does not name its profile on the command line" }, async () => {
+      const ns = "crash" + uid(), scope = "S-" + ns, dead = "ws://127.0.0.1:9";
+      const go = async (c: BrowserContext, hubUrl: string) => {
+        const p = await c.newPage();
+        await p.goto(app.url + "?" + new URLSearchParams({ hub: hubUrl, ns, user: "alice", device: "dev-" + ns }));
+        await p.waitForFunction("document.title === 'ready'");
+        await p.evaluate(() => (window as any).dd.open());
+        return p;
+      };
+      const one = await launch(name);
+      const p = await go(one.ctx, dead);
+      const n = await p.evaluate(async ([scope, subs]) => { const h = await (window as any).delta.use(scope, JSON.parse(subs)); for (let i = 0; i < 20; i++) await h.execute("INSERT INTO list(id, owner_id, name) VALUES (?, 'alice', 'x')", ["l" + i]); return (await h.query("SELECT count(*) n FROM list"))[0].n; }, [scope, subs]);
+      assert.equal(n, 20);
+      const gone = new Promise<void>((r) => one.ctx.once("close", () => r()));
+      execFileSync("pkill", ["-9", "-f", one.dir]); // the browser and all its processes: only they have this profile's path
+      await Promise.race([gone, sleep(5000)]);
+      const two = await launch(name, one.dir);
+      const q = await go(two.ctx, dead);
+      const back = await q.evaluate(async ([scope, subs]) => { const h = await (window as any).delta.use(scope, JSON.parse(subs)); return { n: (await h.query("SELECT count(*) n FROM list"))[0].n, pending: (await h.info()).pending }; }, [scope, subs]);
+      assert.equal(back.n, 20);
+      assert.ok(back.pending > 0);
+      await two.close();
     });
 
     test("one tab: Drizzle writes go to SQLite WASM on OPFS, show up locally at once and reach the hub", async () => {

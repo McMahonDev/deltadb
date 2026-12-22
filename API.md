@@ -280,6 +280,8 @@ const db = drizzleFor(league, { schema });
 
 How it works: the tab that holds the exclusive Web Lock `deltadb:<name>` is the leader. It runs the owner Worker (a dedicated Worker: SQLite WASM with the `opfs-sahpool` VFS, pre-sized to `maxActive * 2 + 4` slots because pool capacity never shrinks and running out fails lazily with `SQLITE_CANTOPEN`; the `ScopeManager`; the WebSockets). Followers send calls over a `BroadcastChannel` and receive results and observer events the same way. If the leader tab closes the lock passes to a follower, which re-attaches every handle and observer; a leader whose page stops responding but still holds the lock is replaced by stealing the lock once followers have heard no heartbeat for `staleMs` (default 7 s) and the leader fails a ping (the browser tests set `beatMs: 500, staleMs: 2500` and measured the lock stolen about 5.5 s after the freeze, in Chromium and WebKit). A leader tab that stays hidden for `handoffMs` (2 s) while other tabs exist hands the database over, and so does a leader that receives `pagehide` or `freeze`: iOS Safari suspends background tabs without a signal, and a suspended page would otherwise keep its OPFS handles and the lock and lock every other tab out. In-flight calls on a leader change fail with `LeaderChangedError`; idempotent ones (reads, use, subscribe, observe) are retried automatically, a write is not (the caller decides).
 
+**Browsers without synchronous OPFS handles** (Chromium before 108; Android before 109, which has no OPFS) get another storage by themselves: SQLite in memory, with whole-database snapshots in IndexedDB (`src/client/web/snapshots.ts`). `execute` and `batch` resolve once the write is saved; changes from the hub are saved within 2 s. A save rewrites the whole database, so keep such scopes to a few MB. If a save fails (quota), the write stands and the save is tried again. `stats().storage` says which one is in use: `opfs-sahpool` or `snapshots`. A browser later upgraded past those versions starts a new OPFS database: writes still queued in a snapshot are not carried over.
+
 Why not a SharedWorker: `createSyncAccessHandle` is not exposed in a SharedWorker in Chromium, and fails with `InvalidStateError` in WebKit. Dedicated workers are the only place that works.
 
 ## 6. Conflicts and rejections
@@ -333,6 +335,7 @@ See section 4 (RPC). Import example (`tests/workerd.test.ts`, `tests/benchwarmer
 | ingest, import, export | RPC methods | built, tested (Node, real workerd) |
 | client (Node, Worker) | `DeltaClient`, `Replica`, `LocalScope`, `drizzleFor` | built, tested |
 | client (browser) | `openDeltaWeb` + `startOwner` | built, tested in Chromium and WebKit on Linux; NOT run on real iOS Safari |
+| client (old browsers) | snapshot storage | built, tested in Chromium 106 on macOS; NOT run on a real Android device; power loss during a save not tested |
 | many scopes | `ScopeManager` | built, tested |
 | migrations | lazy, budgeted, chunked path | built, tested (Node, real workerd); the CPU cliff itself was measured in phase 0 on a deployed Worker, the budget refusal was not re-run in production |
 | retry of a rejected batch | `dd.retry` | NOT built (decision 6: always the user's action) |

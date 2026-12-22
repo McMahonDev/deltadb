@@ -52,8 +52,8 @@ export async function startOwner(cfg: OwnerConfig) {
           return null;
         }
         case "release": { const x = handles.get(c.handle); if (x) { handles.delete(c.handle); x.off.forEach((f) => f()); x.h.release(); } return null; }
-        case "execute": return get(c.handle).execute(c.sql, c.params);
-        case "batch": return get(c.handle).batch(c.stmts);
+        case "execute": { const r = await get(c.handle).execute(c.sql, c.params); await pool.settled(); return r; }
+        case "batch": { const r = await get(c.handle).batch(c.stmts); await pool.settled(); return r; }
         case "query": return get(c.handle).query(c.sql, c.params);
         case "observe": { const off = get(c.handle).observe(c.sql, c.params, (rows) => emit({ tab, ev: "obs", obs: c.obs, rows })); obs.set(c.obs, { off, tab }); return null; }
         case "unobserve": { obs.get(c.obs)?.off(); obs.delete(c.obs); return null; }
@@ -72,7 +72,7 @@ export async function startOwner(cfg: OwnerConfig) {
           for (const [id, x] of [...obs]) if (x.tab === tab) { x.off(); obs.delete(id); }
           return null;
         }
-        case "stats": return { open: mgr.open(), ...mgr.stats, poolCapacity: pool.capacity(), poolFiles: pool.fileCount(), files: pool.files(), sqlite: pool.version };
+        case "stats": return { open: mgr.open(), ...mgr.stats, poolCapacity: pool.capacity(), poolFiles: pool.fileCount(), files: pool.files(), sqlite: pool.version, storage: pool.kind };
       }
     };
 

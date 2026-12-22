@@ -9,8 +9,9 @@
     "test": "node --experimental-transform-types --no-warnings --test tests/hub.test.ts tests/windows.test.ts tests/client.test.ts tests/migrate.test.ts tests/scopes.test.ts tests/benchwarmer.test.ts tests/league-server.test.ts tests/league-client.test.ts tests/frames.test.ts tests/reconnect.test.ts",
     "test:workerd": "node --experimental-transform-types --no-warnings --test --test-timeout=240000 tests/workerd.test.ts",
     "test:browser": "BROWSER=chromium node --experimental-transform-types --no-warnings --test --test-timeout=150000 tests/browser.test.ts",
+    "test:browser:snapshots": "NO_OPFS=1 npm run test:browser",
     "test:browser:webkit": "BROWSER=webkit PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 node --experimental-transform-types --no-warnings --test --test-timeout=150000 tests/browser.test.ts",
-    "test:all": "npm run typecheck && npm test && npm run conformance && npm run test:workerd && npm run test:browser && npm run test:browser:webkit",
+    "test:all": "npm run typecheck && npm test && npm run conformance && npm run test:workerd && npm run test:browser && npm run test:browser:snapshots && npm run test:browser:webkit",
     "conformance": "npm run conformance:capture && npm run conformance:predicate && npm run conformance:frames",
     "conformance:capture": "node --experimental-transform-types --no-warnings spikes/a-capture-node/run.ts",
     "conformance:predicate": "node --experimental-transform-types --no-warnings conformance/predicate/fuzz.ts",
@@ -26,6 +27,10 @@
     "spike:a:swift": "bash spikes/a-capture-swift/run.sh",
     "spike:do": "node --experimental-transform-types --no-warnings spikes/do-probe/run.ts",
     "spike:fk": "node --experimental-transform-types --no-warnings spikes/do-probe/fk-pragma.ts"
+  },
+  "peerDependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",

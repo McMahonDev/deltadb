@@ -4,10 +4,12 @@
  *  - a pool slot is one file handle: one slot per open database PLUS one per concurrent journal. The default capacity is 6; running
  *    out fails lazily with SQLITE_CANTOPEN at the first statement. So the pool is sized up front from the number of scopes we allow
  *    open (reserveMinimumCapacity), not on demand.
+ *  - browsers without synchronous handles (Chromium before 108, Android before 109) use snapshots.ts instead.
  *  - the pool is exclusive: a second context (another tab) cannot open it. Exactly one owner per origin: see leader.ts.
  */
 import sqlite3InitModule from "@sqlite.org/sqlite-wasm";
 import type { Conn, Param } from "../../core/db.ts";
+import { hasSyncHandles, openSnapshotPool } from "./snapshots.ts";
 
 export interface PoolOpts {
   /** slots to reserve: at least 2 x the number of scopes that may be open at once, plus a few spare */
@@ -18,16 +20,20 @@ export interface PoolOpts {
 }
 
 export interface OpfsPool {
+  kind: "opfs-sahpool" | "snapshots";
   version: string;
   capacity(): number;
   fileCount(): number;
   open(name: string): Conn;
   remove(name: string): boolean;
   files(): string[];
+  /** resolves when everything committed so far is saved (OPFS: it already is) */
+  settled(): Promise<void>;
 }
 
 export async function openPool(o: PoolOpts): Promise<OpfsPool> {
   const sqlite3: any = await (sqlite3InitModule as any)({ locateFile: (f: string) => o.wasmUrl ?? new URL(f, (self as any).location.href).href });
+  if (!(await hasSyncHandles())) return openSnapshotPool(sqlite3, o, connOf);
   // a previous owner's handles may still be closing (tab closed a moment ago): retry a few times
   let pool: any, last: unknown;
   for (let i = 0; i < 12 && !pool; i++) {
@@ -37,6 +43,8 @@ export async function openPool(o: PoolOpts): Promise<OpfsPool> {
   if (!pool) throw new Error("could not open the OPFS pool (another owner holds it?): " + String(last));
   await pool.reserveMinimumCapacity(o.capacity);
   return {
+    kind: "opfs-sahpool",
+    settled: async () => {},
     version: sqlite3.version.libVersion,
     capacity: () => pool.getCapacity(),
     fileCount: () => pool.getFileCount(),

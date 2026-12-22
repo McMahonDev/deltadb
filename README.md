@@ -137,7 +137,8 @@ npm run typecheck                 # tsc
 npm test                          # 139 unit tests, node:sqlite, no network (engine, league rules, league server jobs, league client, windows over a mailbox)
 npm run conformance               # capture (22), predicate fuzz (1,500), frame transcripts (20 client + 15 hub, windows included)
 npm run test:workerd              # 12 tests: the hub in real Durable Objects under wrangler dev (needs no account), incl. a real alarm, league+sport scopes and a mailbox window
-npm run test:browser              # Chromium, 11 tests: SQLite WASM + OPFS, two tabs, failover, league+sport scopes, a mailbox window in two tabs (npx playwright install chromium first)
+npm run test:browser              # Chromium, 13 tests: SQLite WASM + OPFS, two tabs, failover, league+sport scopes, a mailbox window in two tabs (npx playwright install chromium first; CHROMIUM_EXE=<path> runs another build, such as an old one)
+npm run test:browser:snapshots    # the same without OPFS: the storage for Chromium before 108 and Android before 109
 npm run test:browser:webkit       # the same in Playwright WebKit (see DESIGN 17.1 for the Linux setup note)
 npm run example:league            # Benchwarmer's league tables, a synthetic league, a six-step league night
 npm run example:mail              # a synthetic 200,000-message mailbox: windows, scroll back, live arrival, offline flag and archive, local and server search, keep-everything, with the cost of every step

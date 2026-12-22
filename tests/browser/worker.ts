@@ -6,6 +6,10 @@ import { migrations as userMigrations } from "../../examples/benchwarmer-league/
 import { migrations as todoMigrations } from "../fixtures/todo/generated.ts";
 import { migrations as mailMigrations } from "../../examples/mail-proving-ground/generated/mail.ts";
 
+/** NO_OPFS=1 (harness.ts): behave like a browser without OPFS (Android before 109) */
+declare const __NO_OPFS__: boolean;
+if (__NO_OPFS__) { for (const k of ["FileSystemFileHandle", "FileSystemDirectoryHandle", "FileSystemSyncAccessHandle"]) delete (self as any)[k]; delete (self as any).StorageManager.prototype.getDirectory; }
+
 const q = new URL(self.location.href).searchParams;
 const hub = q.get("hub")!, user = q.get("user") ?? "alice", device = q.get("device") ?? "dev";
 // `app=league`: the Benchwarmer client. Scope keys are `league:<id>`, `sport:<id>`, `user:<id>`; each kind has its own client schema and its own Durable Object class.

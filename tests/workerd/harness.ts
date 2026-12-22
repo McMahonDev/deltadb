@@ -53,9 +53,11 @@ export async function deployRemote(vars: Record<string, string> = {}): Promise<H
 /** Local wrangler dev, or the deployed throwaway Worker when DELTADB_PROD_URL is set. */
 export const startHub = (opts: { persist: string; vars?: Record<string, string> }): Promise<Hub> => (REMOTE ? deployRemote(opts.vars) : startWorkerd(opts));
 export async function startWorkerd(opts: { persist: string; vars?: Record<string, string> }): Promise<Hub> {
-  const port = await freePort();
+  const slot = process.env.TEST_SLOT; // fixed ports: several wranglers starting at once race for the same free ones
+  const port = slot ? 18100 + Number(slot) : await freePort();
   const base = `http://127.0.0.1:${port}`;
   const args = ["wrangler", "dev", "--config", dir + "wrangler.jsonc", "--port", String(port), "--persist-to", opts.persist, "--log-level", "warn"];
+  if (slot) args.push("--inspector-port", String(19100 + Number(slot)));
   for (const [k, v] of Object.entries(opts.vars ?? {})) args.push("--var", `${k}:${v}`);
   const proc: ChildProcess = spawn("npx", args, { stdio: ["ignore", "inherit", "inherit"], detached: true, env: { ...process.env, WRANGLER_HIDE_BANNER: "true" } });
   const kill = (sig: NodeJS.Signals) => { try { process.kill(-proc.pid!, sig); } catch { /* gone */ } };
