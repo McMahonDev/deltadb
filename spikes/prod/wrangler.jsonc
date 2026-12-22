@@ -1,0 +1,15 @@
+{
+  // THROWAWAY: deployed only for the phase-0 measurements (2026-12-15), then deleted (deleted_classes migration + wrangler delete; confirmed through the API, SPIKES.md P.9). Do not deploy this to a real account without a new key and a reason.
+  "name": "deltadb-spike-tmp",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [
+    { "name": "LEAGUE", "class_name": "LeagueHub" },
+    { "name": "PROBE", "class_name": "Probe" }
+  ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LeagueHub", "Probe"] }],
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }]
+}

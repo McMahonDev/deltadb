@@ -1,0 +1,10 @@
+{
+  // LOCAL ONLY (wrangler dev). Nothing here is deployed anywhere.
+  "name": "deltadb-demo-local",
+  "main": "hub.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "BoardHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BoardHub"] }]
+}

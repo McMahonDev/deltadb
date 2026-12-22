@@ -1,0 +1,2970 @@
+{
+ "version": 1,
+ "config": "examples/mail-proving-ground (rules: rules.ts)",
+ "start": 1700000000000,
+ "vectors": [
+  {
+   "name": "window-open-resolves-the-bound",
+   "about": "A hello with a window and no bound: the hub reads the first `limit` rows of the order (`date` descending, ties by primary key), takes the key of the last as the bound and reports it with `remaining` on the last frame of the snapshot. A second window in the same hello that holds fewer rows than asked is `bound: null` (complete).",
+   "seed": [
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box1', 'a', 'Inbox', 'inbox')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box2', 'a', 'Archive', 'archive')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m01",
+      "box1",
+      "inbox",
+      1,
+      "t-m01",
+      "subject m01",
+      100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m02",
+      "box1",
+      "inbox",
+      2,
+      "t-m02",
+      "subject m02",
+      200
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m03",
+      "box1",
+      "inbox",
+      3,
+      "t-m03",
+      "subject m03",
+      300
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m04",
+      "box1",
+      "inbox",
+      4,
+      "t-m04",
+      "subject m04",
+      400
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m05",
+      "box1",
+      "inbox",
+      5,
+      "t-m05",
+      "subject m05",
+      500
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m06",
+      "box1",
+      "inbox",
+      6,
+      "t-m06",
+      "subject m06",
+      600
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m07",
+      "box1",
+      "inbox",
+      7,
+      "t-m07",
+      "subject m07",
+      700
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m08",
+      "box1",
+      "inbox",
+      8,
+      "t-m08",
+      "subject m08",
+      800
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m09",
+      "box1",
+      "inbox",
+      9,
+      "t-m09",
+      "subject m09",
+      900
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m10",
+      "box1",
+      "inbox",
+      10,
+      "t-m10",
+      "subject m10",
+      1000
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m11",
+      "box2",
+      "archive",
+      11,
+      "t-m11",
+      "subject m11",
+      1100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m12",
+      "box2",
+      "archive",
+      12,
+      "t-m12",
+      "subject m12",
+      1200
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "casey",
+      "role": "owner"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 1,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "inbox",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box1"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 4
+        }
+       },
+       {
+        "id": "archive",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box2"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 50
+        }
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "reset": true,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m10",
+           "v": 1,
+           "d": {
+            "id": "m10",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 10,
+            "message_id": "",
+            "thread_id": "t-m10",
+            "subject": "subject m10",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1000,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m09",
+           "v": 1,
+           "d": {
+            "id": "m09",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 9,
+            "message_id": "",
+            "thread_id": "t-m09",
+            "subject": "subject m09",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 900,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m08",
+           "v": 1,
+           "d": {
+            "id": "m08",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 8,
+            "message_id": "",
+            "thread_id": "t-m08",
+            "subject": "subject m08",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 800,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m07",
+           "v": 1,
+           "d": {
+            "id": "m07",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 7,
+            "message_id": "",
+            "thread_id": "t-m07",
+            "subject": "subject m07",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 700,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m12",
+           "v": 1,
+           "d": {
+            "id": "m12",
+            "account_id": "a",
+            "mailbox_id": "box2",
+            "role": "archive",
+            "uid": 12,
+            "message_id": "",
+            "thread_id": "t-m12",
+            "subject": "subject m12",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1200,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m11",
+           "v": 1,
+           "d": {
+            "id": "m11",
+            "account_id": "a",
+            "mailbox_id": "box2",
+            "role": "archive",
+            "uid": 11,
+            "message_id": "",
+            "thread_id": "t-m11",
+            "subject": "subject m11",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1100,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "wins": [
+          {
+           "id": "inbox",
+           "bound": {
+            "s": 700,
+            "i": "m07"
+           },
+           "remaining": 6
+          },
+          {
+           "id": "archive",
+           "bound": null,
+           "remaining": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-extend-and-rebound",
+   "about": "`extend` returns the next rows beyond the stored bound in a `subsync` with the new bound and `remaining`; `rebound` narrows the stored bound (no answer) and from then on a change beyond it is not sent; a bound that would WIDEN the window is refused.",
+   "seed": [
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box1', 'a', 'Inbox', 'inbox')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box2', 'a', 'Archive', 'archive')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m01",
+      "box1",
+      "inbox",
+      1,
+      "t-m01",
+      "subject m01",
+      100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m02",
+      "box1",
+      "inbox",
+      2,
+      "t-m02",
+      "subject m02",
+      200
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m03",
+      "box1",
+      "inbox",
+      3,
+      "t-m03",
+      "subject m03",
+      300
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m04",
+      "box1",
+      "inbox",
+      4,
+      "t-m04",
+      "subject m04",
+      400
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m05",
+      "box1",
+      "inbox",
+      5,
+      "t-m05",
+      "subject m05",
+      500
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m06",
+      "box1",
+      "inbox",
+      6,
+      "t-m06",
+      "subject m06",
+      600
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m07",
+      "box1",
+      "inbox",
+      7,
+      "t-m07",
+      "subject m07",
+      700
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m08",
+      "box1",
+      "inbox",
+      8,
+      "t-m08",
+      "subject m08",
+      800
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m09",
+      "box1",
+      "inbox",
+      9,
+      "t-m09",
+      "subject m09",
+      900
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m10",
+      "box1",
+      "inbox",
+      10,
+      "t-m10",
+      "subject m10",
+      1000
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m11",
+      "box2",
+      "archive",
+      11,
+      "t-m11",
+      "subject m11",
+      1100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m12",
+      "box2",
+      "archive",
+      12,
+      "t-m12",
+      "subject m12",
+      1200
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "casey",
+      "role": "owner"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 1,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "inbox",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box1"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 4
+        }
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "reset": true,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m10",
+           "v": 1,
+           "d": {
+            "id": "m10",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 10,
+            "message_id": "",
+            "thread_id": "t-m10",
+            "subject": "subject m10",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1000,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m09",
+           "v": 1,
+           "d": {
+            "id": "m09",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 9,
+            "message_id": "",
+            "thread_id": "t-m09",
+            "subject": "subject m09",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 900,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m08",
+           "v": 1,
+           "d": {
+            "id": "m08",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 8,
+            "message_id": "",
+            "thread_id": "t-m08",
+            "subject": "subject m08",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 800,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m07",
+           "v": 1,
+           "d": {
+            "id": "m07",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 7,
+            "message_id": "",
+            "thread_id": "t-m07",
+            "subject": "subject m07",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 700,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "wins": [
+          {
+           "id": "inbox",
+           "bound": {
+            "s": 700,
+            "i": "m07"
+           },
+           "remaining": 6
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "extend",
+      "id": "inbox",
+      "more": 3
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "subsync",
+         "id": "inbox",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m06",
+           "v": 1,
+           "d": {
+            "id": "m06",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 6,
+            "message_id": "",
+            "thread_id": "t-m06",
+            "subject": "subject m06",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 600,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m05",
+           "v": 1,
+           "d": {
+            "id": "m05",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 5,
+            "message_id": "",
+            "thread_id": "t-m05",
+            "subject": "subject m05",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 500,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m04",
+           "v": 1,
+           "d": {
+            "id": "m04",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 4,
+            "message_id": "",
+            "thread_id": "t-m04",
+            "subject": "subject m04",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 400,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "bound": {
+          "s": 400,
+          "i": "m04"
+         },
+         "remaining": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "rebound",
+      "id": "inbox",
+      "bound": {
+       "s": 800,
+       "i": "m08"
+      }
+     },
+     "expect": {}
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+        "params": [
+         "m13",
+         "box1",
+         "inbox",
+         13,
+         "t-m13",
+         "subject m13",
+         1300
+        ]
+       },
+       {
+        "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+        "params": [
+         "m00",
+         "box1",
+         "inbox",
+         0,
+         "t-m00",
+         "subject m00",
+         50
+        ]
+       },
+       {
+        "sql": "UPDATE message SET subject = 'seen' WHERE id = 'm08'",
+        "params": []
+       },
+       {
+        "sql": "UPDATE message SET subject = 'unseen' WHERE id = 'm07'",
+        "params": []
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 2,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m13",
+           "v": 2,
+           "d": {
+            "id": "m13",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 13,
+            "message_id": "",
+            "thread_id": "t-m13",
+            "subject": "subject m13",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1300,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m08",
+           "v": 2,
+           "d": {
+            "id": "m08",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 8,
+            "message_id": "",
+            "thread_id": "t-m08",
+            "subject": "seen",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 800,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "rebound",
+      "id": "inbox",
+      "bound": {
+       "s": 100,
+       "i": "m01"
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "inbox",
+         "code": "bad_window"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-membership-is-per-row",
+   "about": "Membership is decided per changed row from its old and new image: a newer row enters, a row moved to another folder leaves (`d: null`), a row whose order value changes across the bound moves in or out, and an older row is not sent.",
+   "seed": [
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box1', 'a', 'Inbox', 'inbox')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box2', 'a', 'Archive', 'archive')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m01",
+      "box1",
+      "inbox",
+      1,
+      "t-m01",
+      "subject m01",
+      100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m02",
+      "box1",
+      "inbox",
+      2,
+      "t-m02",
+      "subject m02",
+      200
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m03",
+      "box1",
+      "inbox",
+      3,
+      "t-m03",
+      "subject m03",
+      300
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m04",
+      "box1",
+      "inbox",
+      4,
+      "t-m04",
+      "subject m04",
+      400
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m05",
+      "box1",
+      "inbox",
+      5,
+      "t-m05",
+      "subject m05",
+      500
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m06",
+      "box1",
+      "inbox",
+      6,
+      "t-m06",
+      "subject m06",
+      600
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m07",
+      "box1",
+      "inbox",
+      7,
+      "t-m07",
+      "subject m07",
+      700
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m08",
+      "box1",
+      "inbox",
+      8,
+      "t-m08",
+      "subject m08",
+      800
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m09",
+      "box1",
+      "inbox",
+      9,
+      "t-m09",
+      "subject m09",
+      900
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m10",
+      "box1",
+      "inbox",
+      10,
+      "t-m10",
+      "subject m10",
+      1000
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m11",
+      "box2",
+      "archive",
+      11,
+      "t-m11",
+      "subject m11",
+      1100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m12",
+      "box2",
+      "archive",
+      12,
+      "t-m12",
+      "subject m12",
+      1200
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "casey",
+      "role": "owner"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 1,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "inbox",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box1"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 4
+        }
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "reset": true,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m10",
+           "v": 1,
+           "d": {
+            "id": "m10",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 10,
+            "message_id": "",
+            "thread_id": "t-m10",
+            "subject": "subject m10",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1000,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m09",
+           "v": 1,
+           "d": {
+            "id": "m09",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 9,
+            "message_id": "",
+            "thread_id": "t-m09",
+            "subject": "subject m09",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 900,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m08",
+           "v": 1,
+           "d": {
+            "id": "m08",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 8,
+            "message_id": "",
+            "thread_id": "t-m08",
+            "subject": "subject m08",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 800,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m07",
+           "v": 1,
+           "d": {
+            "id": "m07",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 7,
+            "message_id": "",
+            "thread_id": "t-m07",
+            "subject": "subject m07",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 700,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "wins": [
+          {
+           "id": "inbox",
+           "bound": {
+            "s": 700,
+            "i": "m07"
+           },
+           "remaining": 6
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+        "params": [
+         "m13",
+         "box1",
+         "inbox",
+         13,
+         "t-m13",
+         "subject m13",
+         1300
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 2,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m13",
+           "v": 2,
+           "d": {
+            "id": "m13",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 13,
+            "message_id": "",
+            "thread_id": "t-m13",
+            "subject": "subject m13",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1300,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "UPDATE message SET mailbox_id = 'box2', role = 'archive' WHERE id = 'm13'",
+        "params": []
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 3,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m13",
+           "v": 3,
+           "d": null
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "UPDATE message SET date = 50 WHERE id = 'm10'",
+        "params": []
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 4,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m10",
+           "v": 4,
+           "d": null
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "UPDATE message SET date = 950 WHERE id = 'm01'",
+        "params": []
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 5,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m01",
+           "v": 5,
+           "d": {
+            "id": "m01",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 1,
+            "message_id": "",
+            "thread_id": "t-m01",
+            "subject": "subject m01",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 950,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-refusals",
+   "about": "A window nothing indexes (`no_index`), a size over `maxWindowRows` (`limit_too_large`), an order column that does not exist or a size that is not a positive integer (`bad_window`), `extend` and `rebound` for a window the socket does not have (`unknown_sub`), a malformed `extend` (`bad_window`), and more than the burst of `extend` frames (`rate_limited`; `extendsPerSecond` is 1 here, so the burst is 2).",
+   "limits": {
+    "maxWindowRows": 20,
+    "extendsPerSecond": 1
+   },
+   "seed": [
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box1', 'a', 'Inbox', 'inbox')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box2', 'a', 'Archive', 'archive')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m01",
+      "box1",
+      "inbox",
+      1,
+      "t-m01",
+      "subject m01",
+      100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m02",
+      "box1",
+      "inbox",
+      2,
+      "t-m02",
+      "subject m02",
+      200
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m03",
+      "box1",
+      "inbox",
+      3,
+      "t-m03",
+      "subject m03",
+      300
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m04",
+      "box1",
+      "inbox",
+      4,
+      "t-m04",
+      "subject m04",
+      400
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m05",
+      "box1",
+      "inbox",
+      5,
+      "t-m05",
+      "subject m05",
+      500
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m06",
+      "box1",
+      "inbox",
+      6,
+      "t-m06",
+      "subject m06",
+      600
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m07",
+      "box1",
+      "inbox",
+      7,
+      "t-m07",
+      "subject m07",
+      700
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m08",
+      "box1",
+      "inbox",
+      8,
+      "t-m08",
+      "subject m08",
+      800
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m09",
+      "box1",
+      "inbox",
+      9,
+      "t-m09",
+      "subject m09",
+      900
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m10",
+      "box1",
+      "inbox",
+      10,
+      "t-m10",
+      "subject m10",
+      1000
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m11",
+      "box2",
+      "archive",
+      11,
+      "t-m11",
+      "subject m11",
+      1100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m12",
+      "box2",
+      "archive",
+      12,
+      "t-m12",
+      "subject m12",
+      1200
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "casey",
+      "role": "owner"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 1,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "inbox",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box1"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 4
+        }
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "reset": true,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m10",
+           "v": 1,
+           "d": {
+            "id": "m10",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 10,
+            "message_id": "",
+            "thread_id": "t-m10",
+            "subject": "subject m10",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1000,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m09",
+           "v": 1,
+           "d": {
+            "id": "m09",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 9,
+            "message_id": "",
+            "thread_id": "t-m09",
+            "subject": "subject m09",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 900,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m08",
+           "v": 1,
+           "d": {
+            "id": "m08",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 8,
+            "message_id": "",
+            "thread_id": "t-m08",
+            "subject": "subject m08",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 800,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m07",
+           "v": 1,
+           "d": {
+            "id": "m07",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 7,
+            "message_id": "",
+            "thread_id": "t-m07",
+            "subject": "subject m07",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 700,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "wins": [
+          {
+           "id": "inbox",
+           "bound": {
+            "s": 700,
+            "i": "m07"
+           },
+           "remaining": 6
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "w1",
+       "table": "message",
+       "where": {
+        "f": "mailbox_id",
+        "op": "=",
+        "v": "box1"
+       },
+       "window": {
+        "order": "subject",
+        "limit": 3
+       }
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "w1",
+         "code": "no_index"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "w2",
+       "table": "message",
+       "window": {
+        "order": "date",
+        "dir": "desc",
+        "limit": 21
+       }
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "w2",
+         "code": "limit_too_large"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "w3",
+       "table": "message",
+       "window": {
+        "order": "nope",
+        "limit": 3
+       }
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "w3",
+         "code": "bad_window"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "w4",
+       "table": "message",
+       "window": {
+        "order": "date",
+        "limit": 0
+       }
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "w4",
+         "code": "bad_window"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "extend",
+      "id": "nothing",
+      "more": 3
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "nothing",
+         "code": "unknown_sub"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "rebound",
+      "id": "nothing",
+      "bound": {
+       "s": 1,
+       "i": "x"
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "nothing",
+         "code": "unknown_sub"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "extend",
+      "id": "inbox",
+      "more": -1
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "inbox",
+         "code": "bad_window"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "extend",
+      "id": "inbox",
+      "more": 1
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "subsync",
+         "id": "inbox",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m06",
+           "v": 1,
+           "d": {
+            "id": "m06",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 6,
+            "message_id": "",
+            "thread_id": "t-m06",
+            "subject": "subject m06",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 600,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "bound": {
+          "s": 600,
+          "i": "m06"
+         },
+         "remaining": 5
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "extend",
+      "id": "inbox",
+      "more": 1
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "subsync",
+         "id": "inbox",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m05",
+           "v": 1,
+           "d": {
+            "id": "m05",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 5,
+            "message_id": "",
+            "thread_id": "t-m05",
+            "subject": "subject m05",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 500,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "bound": {
+          "s": 500,
+          "i": "m05"
+         },
+         "remaining": 4
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "extend",
+      "id": "inbox",
+      "more": 1
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "inbox",
+         "code": "rate_limited"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-hello-resumes-and-reset-honours-the-bound",
+   "about": "A hello with a cursor and the bound the client holds is answered with a delta for exactly that range plus `wins`. After the hub's epoch changed (a restore) the answer is a snapshot with `reset` that honours the bound: the same range again, not the first `limit` rows.",
+   "seed": [
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box1', 'a', 'Inbox', 'inbox')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO mailbox(id, account_id, name, role) VALUES ('box2', 'a', 'Archive', 'archive')",
+     "params": []
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m01",
+      "box1",
+      "inbox",
+      1,
+      "t-m01",
+      "subject m01",
+      100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m02",
+      "box1",
+      "inbox",
+      2,
+      "t-m02",
+      "subject m02",
+      200
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m03",
+      "box1",
+      "inbox",
+      3,
+      "t-m03",
+      "subject m03",
+      300
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m04",
+      "box1",
+      "inbox",
+      4,
+      "t-m04",
+      "subject m04",
+      400
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m05",
+      "box1",
+      "inbox",
+      5,
+      "t-m05",
+      "subject m05",
+      500
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m06",
+      "box1",
+      "inbox",
+      6,
+      "t-m06",
+      "subject m06",
+      600
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m07",
+      "box1",
+      "inbox",
+      7,
+      "t-m07",
+      "subject m07",
+      700
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m08",
+      "box1",
+      "inbox",
+      8,
+      "t-m08",
+      "subject m08",
+      800
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m09",
+      "box1",
+      "inbox",
+      9,
+      "t-m09",
+      "subject m09",
+      900
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m10",
+      "box1",
+      "inbox",
+      10,
+      "t-m10",
+      "subject m10",
+      1000
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m11",
+      "box2",
+      "archive",
+      11,
+      "t-m11",
+      "subject m11",
+      1100
+     ]
+    },
+    {
+     "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+     "params": [
+      "m12",
+      "box2",
+      "archive",
+      12,
+      "t-m12",
+      "subject m12",
+      1200
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "casey",
+      "role": "owner"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 1,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "inbox",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box1"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 4
+        }
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "reset": true,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m10",
+           "v": 1,
+           "d": {
+            "id": "m10",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 10,
+            "message_id": "",
+            "thread_id": "t-m10",
+            "subject": "subject m10",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1000,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m09",
+           "v": 1,
+           "d": {
+            "id": "m09",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 9,
+            "message_id": "",
+            "thread_id": "t-m09",
+            "subject": "subject m09",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 900,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m08",
+           "v": 1,
+           "d": {
+            "id": "m08",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 8,
+            "message_id": "",
+            "thread_id": "t-m08",
+            "subject": "subject m08",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 800,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m07",
+           "v": 1,
+           "d": {
+            "id": "m07",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 7,
+            "message_id": "",
+            "thread_id": "t-m07",
+            "subject": "subject m07",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 700,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "wins": [
+          {
+           "id": "inbox",
+           "bound": {
+            "s": 700,
+            "i": "m07"
+           },
+           "remaining": 6
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "extend",
+      "id": "inbox",
+      "more": 2
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "subsync",
+         "id": "inbox",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 1,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m06",
+           "v": 1,
+           "d": {
+            "id": "m06",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 6,
+            "message_id": "",
+            "thread_id": "t-m06",
+            "subject": "subject m06",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 600,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m05",
+           "v": 1,
+           "d": {
+            "id": "m05",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 5,
+            "message_id": "",
+            "thread_id": "t-m05",
+            "subject": "subject m05",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 500,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "bound": {
+          "s": 500,
+          "i": "m05"
+         },
+         "remaining": 4
+        }
+       ]
+      }
+     }
+    },
+    {
+     "close": "A",
+     "expect": {}
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "INSERT INTO message(id, account_id, mailbox_id, role, uid, thread_id, subject, date) VALUES (?, 'a', ?, ?, ?, ?, ?, ?)",
+        "params": [
+         "m13",
+         "box1",
+         "inbox",
+         13,
+         "t-m13",
+         "subject m13",
+         1300
+        ]
+       },
+       {
+        "sql": "UPDATE message SET mailbox_id = 'box2', role = 'archive' WHERE id = 'm10'",
+        "params": []
+       }
+      ]
+     },
+     "expect": {}
+    },
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "casey",
+      "role": "owner"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 1,
+      "lastSeq": 1,
+      "epoch": "id-0001",
+      "subs": [
+       {
+        "id": "inbox",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box1"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 4,
+         "bound": {
+          "s": 500,
+          "i": "m05"
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "delta",
+         "epoch": "id-0001",
+         "seq": 2,
+         "schema": 1,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m10",
+           "v": 2,
+           "d": null
+          },
+          {
+           "t": "message",
+           "k": "m13",
+           "v": 2,
+           "d": {
+            "id": "m13",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 13,
+            "message_id": "",
+            "thread_id": "t-m13",
+            "subject": "subject m13",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1300,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "wins": [
+          {
+           "id": "inbox",
+           "bound": {
+            "s": 500,
+            "i": "m05"
+           },
+           "remaining": 4
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "close": "A",
+     "expect": {}
+    },
+    {
+     "restart": true,
+     "tamperEpoch": true,
+     "expect": {}
+    },
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "casey",
+      "role": "owner"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 1,
+      "lastSeq": 2,
+      "epoch": "id-0001",
+      "subs": [
+       {
+        "id": "inbox",
+        "table": "message",
+        "where": {
+         "f": "mailbox_id",
+         "op": "=",
+         "v": "box1"
+        },
+        "window": {
+         "order": "date",
+         "dir": "desc",
+         "limit": 4,
+         "bound": {
+          "s": 500,
+          "i": "m05"
+         }
+        }
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "epoch-after-restore",
+         "seq": 2,
+         "schema": 1,
+         "reset": true,
+         "changes": [
+          {
+           "t": "message",
+           "k": "m13",
+           "v": 2,
+           "d": {
+            "id": "m13",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 13,
+            "message_id": "",
+            "thread_id": "t-m13",
+            "subject": "subject m13",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 1300,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m09",
+           "v": 1,
+           "d": {
+            "id": "m09",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 9,
+            "message_id": "",
+            "thread_id": "t-m09",
+            "subject": "subject m09",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 900,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m08",
+           "v": 1,
+           "d": {
+            "id": "m08",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 8,
+            "message_id": "",
+            "thread_id": "t-m08",
+            "subject": "subject m08",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 800,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m07",
+           "v": 1,
+           "d": {
+            "id": "m07",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 7,
+            "message_id": "",
+            "thread_id": "t-m07",
+            "subject": "subject m07",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 700,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m06",
+           "v": 1,
+           "d": {
+            "id": "m06",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 6,
+            "message_id": "",
+            "thread_id": "t-m06",
+            "subject": "subject m06",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 600,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          },
+          {
+           "t": "message",
+           "k": "m05",
+           "v": 1,
+           "d": {
+            "id": "m05",
+            "account_id": "a",
+            "mailbox_id": "box1",
+            "role": "inbox",
+            "uid": 5,
+            "message_id": "",
+            "thread_id": "t-m05",
+            "subject": "subject m05",
+            "sender": "",
+            "from_addr": "",
+            "to_text": "",
+            "date": 500,
+            "snippet": "",
+            "unread": 1,
+            "flagged": 0,
+            "answered": 0,
+            "draft": 0,
+            "labels": "[]",
+            "size": 0,
+            "has_attachments": 0,
+            "body_key": null,
+            "snoozed_until": null
+           }
+          }
+         ],
+         "done": true,
+         "wins": [
+          {
+           "id": "inbox",
+           "bound": {
+            "s": 500,
+            "i": "m05"
+           },
+           "remaining": 4
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

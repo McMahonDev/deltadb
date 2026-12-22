@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deltadb demo device</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="who"><strong id="dev"></strong> <span id="user"></span></div>
+  <span id="status" class="pill" data-testid="status">Connecting</span>
+  <span class="stat">Pending <b id="pending" data-testid="pending">0</b></span>
+  <span class="stat">Cards <b id="count" data-testid="count">0</b></span>
+  <span class="stat" id="role" data-testid="role"></span>
+  <button id="net" data-testid="net" type="button">Go offline</button>
+</header>
+<form id="add">
+  <input id="title" data-testid="add-title" placeholder="New card" autocomplete="off">
+  <button type="submit" data-testid="add-btn">Add</button>
+  <button type="button" id="bulk" data-testid="bulk-btn">Add 100</button>
+  <span id="note" class="note" data-testid="note"></span>
+</form>
+<table id="cards">
+  <thead><tr><th>Title</th><th>Status</th><th>Assignee</th><th>Created by</th><th></th></tr></thead>
+  <tbody data-testid="cards"></tbody>
+</table>
+<h2>Rejected on this device</h2>
+<ul id="rej" data-testid="rej"></ul>
+<h2>Conflict log</h2>
+<table id="log">
+  <thead><tr><th>Time</th><th>User</th><th>Op</th><th>Reason</th><th>Detail</th></tr></thead>
+  <tbody data-testid="log"></tbody>
+</table>
+<h2>Connection log</h2>
+<ul id="conn" data-testid="conn"></ul>
+<script type="module" src="page.js"></script>
+</body>
+</html>

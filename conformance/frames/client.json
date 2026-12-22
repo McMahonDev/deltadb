@@ -1,0 +1,3444 @@
+{
+ "version": 1,
+ "migrations": "todo.migrations.json",
+ "vectors": [
+  {
+   "name": "first-connect-snapshot",
+   "about": "A new device says hello with no cursor and every wanted slice; the hub answers with one snapshot of what this user may read (bob's list and the server-only audit table never arrive).",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       },
+       {
+        "t": "task",
+        "k": "t1",
+        "v": 1,
+        "d": {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 2
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 2
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "snapshot-in-chunks",
+   "about": "A snapshot of 7 rows arrives as three frames (3, 3, 1; `done` only on the last). Rows are applied when the last chunk arrives, not before.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    }
+   ],
+   "tables": [
+    "list"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "List 1",
+         "archived": 0
+        }
+       },
+       {
+        "t": "list",
+        "k": "l2",
+        "v": 1,
+        "d": {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "List 2",
+         "archived": 0
+        }
+       },
+       {
+        "t": "list",
+        "k": "l3",
+        "v": 1,
+        "d": {
+         "id": "l3",
+         "owner_id": "alice",
+         "name": "List 3",
+         "archived": 0
+        }
+       }
+      ],
+      "done": false
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l4",
+        "v": 1,
+        "d": {
+         "id": "l4",
+         "owner_id": "alice",
+         "name": "List 4",
+         "archived": 0
+        }
+       },
+       {
+        "t": "list",
+        "k": "l5",
+        "v": 1,
+        "d": {
+         "id": "l5",
+         "owner_id": "alice",
+         "name": "List 5",
+         "archived": 0
+        }
+       },
+       {
+        "t": "list",
+        "k": "l6",
+        "v": 1,
+        "d": {
+         "id": "l6",
+         "owner_id": "alice",
+         "name": "List 6",
+         "archived": 0
+        }
+       }
+      ],
+      "done": false
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l7",
+        "v": 1,
+        "d": {
+         "id": "l7",
+         "owner_id": "alice",
+         "name": "List 7",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "List 1",
+         "archived": 0
+        },
+        {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "List 2",
+         "archived": 0
+        },
+        {
+         "id": "l3",
+         "owner_id": "alice",
+         "name": "List 3",
+         "archived": 0
+        },
+        {
+         "id": "l4",
+         "owner_id": "alice",
+         "name": "List 4",
+         "archived": 0
+        },
+        {
+         "id": "l5",
+         "owner_id": "alice",
+         "name": "List 5",
+         "archived": 0
+        },
+        {
+         "id": "l6",
+         "owner_id": "alice",
+         "name": "List 6",
+         "archived": 0
+        },
+        {
+         "id": "l7",
+         "owner_id": "alice",
+         "name": "List 7",
+         "archived": 0
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "write-and-ack",
+   "about": "An insert is applied locally at once and sent as one `write` frame (full row, base null); the hub answers with a `change` that carries the ack, whose row version the client stores. A later update of the same row sends only the changed columns with the stored version as `base`; two statements in one local transaction are one batch.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1",
+    "dev-a-b2"
+   ],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 0,
+      "schema": 0,
+      "reset": true,
+      "changes": [],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 0,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "clock": 1700000001000
+    },
+    {
+     "write": [
+      {
+       "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+       "params": [
+        "l1",
+        "alice",
+        "Groceries"
+       ]
+      }
+     ],
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000001000,
+        "ops": [
+         {
+          "t": "list",
+          "k": "l1",
+          "o": "i",
+          "row": {
+           "id": "l1",
+           "owner_id": "alice",
+           "name": "Groceries",
+           "archived": 0
+          },
+          "base": null
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 0,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 1,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       }
+      ],
+      "ack": {
+       "id": "dev-a-b1",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "write": [
+      {
+       "sql": "UPDATE list SET name = ? WHERE id = ?",
+       "params": [
+        "Groceries (weekly)",
+        "l1"
+       ]
+      },
+      {
+       "sql": "UPDATE list SET archived = 1 WHERE id = 'l1'",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b2",
+        "at": 1700000001000,
+        "ops": [
+         {
+          "t": "list",
+          "k": "l1",
+          "o": "u",
+          "set": {
+           "name": "Groceries (weekly)",
+           "archived": 1
+          },
+          "base": 1
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries (weekly)",
+         "archived": 1
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 2,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries (weekly)",
+         "archived": 1
+        }
+       }
+      ],
+      "ack": {
+       "id": "dev-a-b2",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries (weekly)",
+         "archived": 1
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "offline-writes-chained",
+   "about": "Two batches are written offline on the same row. On reconnect hello carries the cursor; the hub answers with a delta (here: another device's task). Only then are the pending batches sent, in order, the second with `after` = the first batch id instead of a base version.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1",
+    "dev-a-b2"
+   ],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "disconnect": true,
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "clock": 1700000005000
+    },
+    {
+     "write": [
+      {
+       "sql": "UPDATE list SET name = 'one' WHERE id = 'l1'",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "one",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "clock": 1700000006000
+    },
+    {
+     "write": [
+      {
+       "sql": "UPDATE list SET name = 'two' WHERE id = 'l1'",
+       "params": []
+      },
+      {
+       "sql": "INSERT INTO task(id, list_id, owner_id, title) VALUES ('t1', 'l1', 'alice', 'milk')",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "two",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 2,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": 1,
+        "epoch": "id-0001",
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "two",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 2,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "delta",
+      "epoch": "id-0001",
+      "seq": 2,
+      "schema": 0,
+      "changes": [
+       {
+        "t": "task",
+        "k": "t9",
+        "v": 2,
+        "d": {
+         "id": "t9",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "bread",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000005000,
+        "ops": [
+         {
+          "t": "list",
+          "k": "l1",
+          "o": "u",
+          "set": {
+           "name": "one"
+          },
+          "base": 1
+         }
+        ]
+       },
+       {
+        "t": "write",
+        "id": "dev-a-b2",
+        "at": 1700000006000,
+        "ops": [
+         {
+          "t": "list",
+          "k": "l1",
+          "o": "u",
+          "set": {
+           "name": "two"
+          },
+          "base": null,
+          "after": "dev-a-b1"
+         },
+         {
+          "t": "task",
+          "k": "t1",
+          "o": "i",
+          "row": {
+           "id": "t1",
+           "list_id": "l1",
+           "owner_id": "alice",
+           "title": "milk",
+           "done": 0,
+           "assignee": null,
+           "qty": 0
+          },
+          "base": null
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "two",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        },
+        {
+         "id": "t9",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "bread",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 2,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 3,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 3,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "one",
+         "archived": 0
+        }
+       }
+      ],
+      "ack": {
+       "id": "dev-a-b1",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "two",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        },
+        {
+         "id": "t9",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "bread",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 3,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 4,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 4,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "two",
+         "archived": 0
+        }
+       },
+       {
+        "t": "task",
+        "k": "t1",
+        "v": 4,
+        "d": {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       }
+      ],
+      "ack": {
+       "id": "dev-a-b2",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "two",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        },
+        {
+         "id": "t9",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "bread",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 4,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "rejected-stale-base",
+   "about": "The row moved on the hub while this device was offline. The delta shows the server's name; the pending write is sent with its old base and refused (`ack` ok:false, reason stale_base, conflict id). The device rolls the edit back, records the rejection with the ops it attempted, and receives its own conflict-log row as an ordinary change.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1"
+   ],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "disconnect": true,
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "clock": 1700000001000
+    },
+    {
+     "write": [
+      {
+       "sql": "UPDATE list SET name = 'mine' WHERE id = 'l1'",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "mine",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": 1,
+        "epoch": "id-0001",
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "mine",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "delta",
+      "epoch": "id-0001",
+      "seq": 2,
+      "schema": 0,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 2,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "theirs",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000001000,
+        "ops": [
+         {
+          "t": "list",
+          "k": "l1",
+          "o": "u",
+          "set": {
+           "name": "mine"
+          },
+          "base": 1
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "mine",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "ack",
+      "id": "dev-a-b1",
+      "ok": false,
+      "seq": 3,
+      "reason": "stale_base",
+      "detail": "list/l1 changed (now v2) since you read it (v1)",
+      "opIndex": 0,
+      "conflict": "id-0002"
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "theirs",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [
+       {
+        "batchId": "dev-a-b1",
+        "reason": "stale_base",
+        "detail": "list/l1 changed (now v2) since you read it (v1)",
+        "opIndex": 0,
+        "tables": [
+         "list"
+        ]
+       }
+      ],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 3,
+      "changes": [
+       {
+        "t": "dd_conflict",
+        "k": "id-0002",
+        "v": 3,
+        "d": {
+         "id": "id-0002",
+         "batch_id": "dev-a-b1",
+         "client_id": "dev-a",
+         "user_id": "alice",
+         "tbl": "list",
+         "pk": "l1",
+         "op": "u",
+         "reason": "stale_base",
+         "detail": "list/l1 changed (now v2) since you read it (v1)",
+         "base_v": 1,
+         "current_v": 2,
+         "attempted": "[{\"t\":\"list\",\"k\":\"l1\",\"o\":\"u\",\"set\":{\"name\":\"mine\"},\"base\":1}]",
+         "current": "{\"id\":\"l1\",\"owner_id\":\"alice\",\"name\":\"theirs\",\"archived\":0}",
+         "attempted_at": 1700000001000,
+         "arrived_at": 1700000000000,
+         "arrived_seq": 2,
+         "status": "open",
+         "resolved_by": null,
+         "resolved_at": null,
+         "note": null
+        }
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "theirs",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": [
+        {
+         "id": "id-0002",
+         "batch_id": "dev-a-b1",
+         "client_id": "dev-a",
+         "user_id": "alice",
+         "tbl": "list",
+         "pk": "l1",
+         "op": "u",
+         "reason": "stale_base",
+         "detail": "list/l1 changed (now v2) since you read it (v1)",
+         "base_v": 1,
+         "current_v": 2,
+         "attempted": "[{\"t\":\"list\",\"k\":\"l1\",\"o\":\"u\",\"set\":{\"name\":\"mine\"},\"base\":1}]",
+         "current": "{\"id\":\"l1\",\"owner_id\":\"alice\",\"name\":\"theirs\",\"archived\":0}",
+         "attempted_at": 1700000001000,
+         "arrived_at": 1700000000000,
+         "arrived_seq": 2,
+         "status": "open",
+         "resolved_by": null,
+         "resolved_at": null,
+         "note": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 3,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "rebase-and-lww-merge",
+   "about": "A table with the last-write-wins rule: the server changed `color` while this device edited `body` offline. After the delta the local row shows both (server state with my pending edit replayed on top); the write is accepted and the final row has both changes.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1"
+   ],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "note",
+        "k": "n1",
+        "v": 1,
+        "d": {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "hello",
+         "color": "red"
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [
+        {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "hello",
+         "color": "red"
+        }
+       ],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "disconnect": true,
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [
+        {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "hello",
+         "color": "red"
+        }
+       ],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "clock": 1700000001000
+    },
+    {
+     "write": [
+      {
+       "sql": "UPDATE note SET body = 'edited offline' WHERE id = 'n1'",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [
+        {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "edited offline",
+         "color": "red"
+        }
+       ],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": 1,
+        "epoch": "id-0001",
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [
+        {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "edited offline",
+         "color": "red"
+        }
+       ],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "delta",
+      "epoch": "id-0001",
+      "seq": 2,
+      "schema": 0,
+      "changes": [
+       {
+        "t": "note",
+        "k": "n1",
+        "v": 2,
+        "d": {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "hello",
+         "color": "blue"
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000001000,
+        "ops": [
+         {
+          "t": "note",
+          "k": "n1",
+          "o": "u",
+          "set": {
+           "body": "edited offline"
+          },
+          "base": 1
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [
+        {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "edited offline",
+         "color": "blue"
+        }
+       ],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 3,
+      "changes": [
+       {
+        "t": "note",
+        "k": "n1",
+        "v": 3,
+        "d": {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "edited offline",
+         "color": "blue"
+        }
+       }
+      ],
+      "ack": {
+       "id": "dev-a-b1",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [
+        {
+         "id": "n1",
+         "owner_id": "alice",
+         "body": "edited offline",
+         "color": "blue"
+        }
+       ],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 3,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "rows-leave-the-slice",
+   "about": "A shape `task WHERE assignee = 'alice'`. When a row stops matching, or is deleted, the hub sends the row with `d: null` and the device removes it. The hub never sends a delete tombstone for rows a device was never allowed to see.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "mine",
+     "table": "task",
+     "where": {
+      "f": "assignee",
+      "op": "=",
+      "v": "alice"
+     }
+    }
+   ],
+   "tables": [
+    "task"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "mine",
+          "table": "task",
+          "where": {
+           "f": "assignee",
+           "op": "=",
+           "v": "alice"
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "task": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "task",
+        "k": "t1",
+        "v": 1,
+        "d": {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "a",
+         "done": 0,
+         "assignee": "alice",
+         "qty": 0
+        }
+       },
+       {
+        "t": "task",
+        "k": "t2",
+        "v": 1,
+        "d": {
+         "id": "t2",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "b",
+         "done": 0,
+         "assignee": "alice",
+         "qty": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "a",
+         "done": 0,
+         "assignee": "alice",
+         "qty": 0
+        },
+        {
+         "id": "t2",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "b",
+         "done": 0,
+         "assignee": "alice",
+         "qty": 0
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [
+       {
+        "t": "task",
+        "k": "t1",
+        "v": 2,
+        "d": null
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "task": [
+        {
+         "id": "t2",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "b",
+         "done": 0,
+         "assignee": "alice",
+         "qty": 0
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 3,
+      "changes": [
+       {
+        "t": "task",
+        "k": "t2",
+        "v": 3,
+        "d": null
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "task": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 3,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "lazy-slice-add-and-drop",
+   "about": "A slice added while live is requested with a `sub` frame and answered with a `subsync` snapshot. Dropping it sends `unsub`; its rows leave the local database at once (no rows with pending local writes are dropped).",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    }
+   ],
+   "tables": [
+    "list",
+    "task"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L1",
+         "archived": 0
+        }
+       },
+       {
+        "t": "list",
+        "k": "l2",
+        "v": 1,
+        "d": {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "L2",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L1",
+         "archived": 0
+        },
+        {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "L2",
+         "archived": 0
+        }
+       ],
+       "task": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "addSub": {
+      "id": "tasks:l2",
+      "table": "task",
+      "where": {
+       "f": "list_id",
+       "op": "=",
+       "v": "l2"
+      }
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "sub",
+        "sub": {
+         "id": "tasks:l2",
+         "table": "task",
+         "where": {
+          "f": "list_id",
+          "op": "=",
+          "v": "l2"
+         }
+        }
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L1",
+         "archived": 0
+        },
+        {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "L2",
+         "archived": 0
+        }
+       ],
+       "task": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "subsync",
+      "id": "tasks:l2",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "changes": [
+       {
+        "t": "task",
+        "k": "t2",
+        "v": 1,
+        "d": {
+         "id": "t2",
+         "list_id": "l2",
+         "owner_id": "alice",
+         "title": "b",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L1",
+         "archived": 0
+        },
+        {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "L2",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t2",
+         "list_id": "l2",
+         "owner_id": "alice",
+         "title": "b",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "removeSub": "tasks:l2",
+     "expect": {
+      "sent": [
+       {
+        "t": "unsub",
+        "id": "tasks:l2"
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L1",
+         "archived": 0
+        },
+        {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "L2",
+         "archived": 0
+        }
+       ],
+       "task": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "gap-triggers-reconnect",
+   "about": "A `change` frame arrives with seq N+2 when the device has N: a frame was lost. The device applies nothing and asks its transport to reconnect (the next hello carries its cursor and the delta repairs the gap). Frames with seq <= its cursor are ignored.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 0,
+      "schema": 0,
+      "reset": true,
+      "changes": [],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 0,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l2",
+        "v": 2,
+        "d": {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "two",
+         "archived": 0
+        }
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 0,
+      "rejections": [],
+      "reconnect": true,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "epoch-change-resets-the-replica",
+   "about": "The hub's data was restored from a backup (new epoch). Hello's epoch no longer matches: the answer is a snapshot with `reset: true`. The device drops everything it had synced, loads the snapshot, then replays its pending write on top and sends it.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1"
+   ],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "before restore",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "before restore",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "disconnect": true,
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "before restore",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "clock": 1700000001000
+    },
+    {
+     "write": [
+      {
+       "sql": "INSERT INTO list(id, owner_id, name) VALUES ('mine','alice','written offline')",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "before restore",
+         "archived": 0
+        },
+        {
+         "id": "mine",
+         "owner_id": "alice",
+         "name": "written offline",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "offline",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": 1,
+        "epoch": "id-0001",
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "before restore",
+         "archived": 0
+        },
+        {
+         "id": "mine",
+         "owner_id": "alice",
+         "name": "written offline",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "restored-epoch",
+      "seq": 2,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l9",
+        "v": 2,
+        "d": {
+         "id": "l9",
+         "owner_id": "alice",
+         "name": "after restore",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000001000,
+        "ops": [
+         {
+          "t": "list",
+          "k": "mine",
+          "o": "i",
+          "row": {
+           "id": "mine",
+           "owner_id": "alice",
+           "name": "written offline",
+           "archived": 0
+          },
+          "base": null
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l9",
+         "owner_id": "alice",
+         "name": "after restore",
+         "archived": 0
+        },
+        {
+         "id": "mine",
+         "owner_id": "alice",
+         "name": "written offline",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 3,
+      "changes": [
+       {
+        "t": "list",
+        "k": "mine",
+        "v": 3,
+        "d": {
+         "id": "mine",
+         "owner_id": "alice",
+         "name": "written offline",
+         "archived": 0
+        }
+       }
+      ],
+      "ack": {
+       "id": "dev-a-b1",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l9",
+         "owner_id": "alice",
+         "name": "after restore",
+         "archived": 0
+        },
+        {
+         "id": "mine",
+         "owner_id": "alice",
+         "name": "written offline",
+         "archived": 0
+        }
+       ],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 3,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "delete-cascades-from-the-hub",
+   "about": "A delete is a `d` op with the row's version as base. The hub's foreign key cascade deletes the task too; the device receives the cascaded removal as an ordinary change (it never runs foreign keys itself).",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1"
+   ],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    },
+    {
+     "id": "tasks",
+     "table": "task"
+    },
+    {
+     "id": "notes",
+     "table": "note"
+    },
+    {
+     "id": "conflicts",
+     "table": "dd_conflict"
+    }
+   ],
+   "tables": [
+    "list",
+    "task",
+    "note",
+    "dd_conflict"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         },
+         {
+          "id": "tasks",
+          "table": "task"
+         },
+         {
+          "id": "notes",
+          "table": "note"
+         },
+         {
+          "id": "conflicts",
+          "table": "dd_conflict"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L",
+         "archived": 0
+        }
+       },
+       {
+        "t": "task",
+        "k": "t1",
+        "v": 1,
+        "d": {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "a",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "a",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "write": [
+      {
+       "sql": "DELETE FROM list WHERE id = 'l1'",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000000000,
+        "ops": [
+         {
+          "t": "list",
+          "k": "l1",
+          "o": "d",
+          "base": 1
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": [
+        {
+         "id": "t1",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "a",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [
+       {
+        "t": "task",
+        "k": "t1",
+        "v": 2,
+        "d": null
+       },
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 2,
+        "d": null
+       }
+      ],
+      "ack": {
+       "id": "dev-a-b1",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [],
+       "task": [],
+       "note": [],
+       "dd_conflict": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "constraint-violation-the-device-could-not-see",
+   "about": "The device holds only the lists, so its local copy cannot know that `milk` already exists on that list. The hub's UNIQUE constraint refuses the batch (reason `unique`) and the device rolls the insert back.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1"
+   ],
+   "subs": [
+    {
+     "id": "lists",
+     "table": "list"
+    }
+   ],
+   "tables": [
+    "list",
+    "task"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 0,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "lists",
+          "table": "list"
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [],
+       "task": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 0,
+      "reset": true,
+      "changes": [
+       {
+        "t": "list",
+        "k": "l1",
+        "v": 1,
+        "d": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L",
+         "archived": 0
+        }
+       }
+      ],
+      "done": true
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L",
+         "archived": 0
+        }
+       ],
+       "task": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "write": [
+      {
+       "sql": "INSERT INTO task(id, list_id, owner_id, title) VALUES ('t2','l1','alice','milk')",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000000000,
+        "ops": [
+         {
+          "t": "task",
+          "k": "t2",
+          "o": "i",
+          "row": {
+           "id": "t2",
+           "list_id": "l1",
+           "owner_id": "alice",
+           "title": "milk",
+           "done": 0,
+           "assignee": null,
+           "qty": 0
+          },
+          "base": null
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L",
+         "archived": 0
+        }
+       ],
+       "task": [
+        {
+         "id": "t2",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "ack",
+      "id": "dev-a-b1",
+      "ok": false,
+      "seq": 2,
+      "reason": "unique",
+      "detail": "task.list_id, task.title",
+      "opIndex": 0,
+      "conflict": "id-0002"
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L",
+         "archived": 0
+        }
+       ],
+       "task": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [
+       {
+        "batchId": "dev-a-b1",
+        "reason": "unique",
+        "detail": "task.list_id, task.title",
+        "opIndex": 0,
+        "tables": [
+         "task"
+        ]
+       }
+      ],
+      "reconnect": false,
+      "errors": []
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": []
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "list": [
+        {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "L",
+         "archived": 0
+        }
+       ],
+       "task": []
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": []
+     }
+    }
+   ]
+  }
+ ]
+}

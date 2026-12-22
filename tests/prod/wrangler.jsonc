@@ -1,0 +1,15 @@
+{
+  // THROWAWAY (phase 1b, 2026-12-15, approved for ONE run): deployed only to re-run the workerd tests, the over-budget wake migration and the
+  // chunked path in production, then deleted (deleted_classes migration + wrangler delete, confirmed through the API). Durable Objects only:
+  // no D1, R2, KV, Queues, routes or secrets; fake data only; every request needs ?key=<random test key passed at deploy time with --var>.
+  // Do not deploy this to a real account without a new approval, a new key and a reason.
+  "name": "deltadb-spike-tmp2",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "limits": { "cpu_ms": 120000 },
+  "durable_objects": { "bindings": [{ "name": "TODO", "class_name": "TodoHub" }, { "name": "EVOLVE", "class_name": "EvolveHub" }, { "name": "LEAGUE", "class_name": "LeagueHub" }, { "name": "USER", "class_name": "UserHub" }, { "name": "SPORT", "class_name": "SportHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TodoHub", "EvolveHub", "LeagueHub", "UserHub", "SportHub"] }]
+}

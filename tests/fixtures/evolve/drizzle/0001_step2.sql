@@ -1,0 +1,1 @@
+ALTER TABLE `member` ADD `nick` text;

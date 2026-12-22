@@ -1,0 +1,9 @@
+{
+  // LOCAL ONLY (wrangler dev). Nothing is deployed anywhere.
+  "name": "deltadb-workerd-tests",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "TODO", "class_name": "TodoHub" }, { "name": "EVOLVE", "class_name": "EvolveHub" }, { "name": "LEAGUE", "class_name": "LeagueHub" }, { "name": "USER", "class_name": "UserHub" }, { "name": "SPORT", "class_name": "SportHub" }, { "name": "MAIL", "class_name": "MailHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TodoHub", "EvolveHub", "LeagueHub", "UserHub", "SportHub", "MailHub"] }]
+}

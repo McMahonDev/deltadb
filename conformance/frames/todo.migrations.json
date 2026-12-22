@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "about": "The client schema the vectors run on: the migrations `deltadb generate` produced for tests/fixtures/todo (statements, capture statements, hashes). A client applies them in order, then runs its own system DDL.",
+ "migrations": [
+  {
+   "idx": 0,
+   "tag": "0000_init",
+   "hash": "463580f0a7e54ac292076001ec7952961b68b6c0e9cac15ec74cd2a33f30d7ae",
+   "statements": [
+    "CREATE TABLE `audit` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`what` text NOT NULL\n);",
+    "CREATE TABLE `list` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`owner_id` text NOT NULL,\n\t`name` text NOT NULL,\n\t`archived` integer DEFAULT 0 NOT NULL\n);",
+    "CREATE TABLE `note` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`owner_id` text NOT NULL,\n\t`body` text DEFAULT '' NOT NULL,\n\t`color` text\n);",
+    "CREATE TABLE `task` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`list_id` text NOT NULL,\n\t`owner_id` text NOT NULL,\n\t`title` text NOT NULL,\n\t`done` integer DEFAULT 0 NOT NULL,\n\t`assignee` text,\n\t`qty` integer DEFAULT 0 NOT NULL,\n\tFOREIGN KEY (`list_id`) REFERENCES `list`(`id`) ON UPDATE no action ON DELETE cascade,\n\tCONSTRAINT \"task_title_nonempty\" CHECK(length(\"task\".\"title\") > 0),\n\tCONSTRAINT \"task_qty_nonneg\" CHECK(\"task\".\"qty\" >= 0)\n);",
+    "CREATE INDEX `task_list` ON `task` (`list_id`);",
+    "CREATE UNIQUE INDEX `task_list_title` ON `task` (`list_id`,`title`);"
+   ],
+   "capture": [
+    "DROP TRIGGER IF EXISTS \"_dd_audit_i\"",
+    "DROP TRIGGER IF EXISTS \"_dd_audit_u\"",
+    "DROP TRIGGER IF EXISTS \"_dd_audit_d\"",
+    "DROP TRIGGER IF EXISTS \"_dd_audit_k\"",
+    "CREATE TRIGGER \"_dd_audit_i\" AFTER INSERT ON \"audit\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'audit', CAST(NEW.\"id\" AS TEXT), 'i', NULL, json_object('id', NEW.\"id\", 'what', NEW.\"what\"), (SELECT v FROM _dd_row WHERE tbl = 'audit' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_audit_u\" AFTER UPDATE ON \"audit\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1 AND (OLD.\"what\" IS NOT NEW.\"what\")\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'audit', CAST(NEW.\"id\" AS TEXT), 'u', json_object('id', OLD.\"id\", 'what', OLD.\"what\"), json_object('id', NEW.\"id\", 'what', NEW.\"what\"), (SELECT v FROM _dd_row WHERE tbl = 'audit' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_audit_d\" AFTER DELETE ON \"audit\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'audit', CAST(OLD.\"id\" AS TEXT), 'd', json_object('id', OLD.\"id\", 'what', OLD.\"what\"), NULL, (SELECT v FROM _dd_row WHERE tbl = 'audit' AND pk = CAST(OLD.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_audit_k\" BEFORE UPDATE OF \"id\" ON \"audit\" WHEN OLD.\"id\" IS NOT NEW.\"id\"\nBEGIN\n  SELECT RAISE(ABORT, 'deltadb: primary key of audit is immutable (delete and insert instead)');\nEND",
+    "DROP TRIGGER IF EXISTS \"_dd_list_i\"",
+    "DROP TRIGGER IF EXISTS \"_dd_list_u\"",
+    "DROP TRIGGER IF EXISTS \"_dd_list_d\"",
+    "DROP TRIGGER IF EXISTS \"_dd_list_k\"",
+    "CREATE TRIGGER \"_dd_list_i\" AFTER INSERT ON \"list\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'list', CAST(NEW.\"id\" AS TEXT), 'i', NULL, json_object('id', NEW.\"id\", 'owner_id', NEW.\"owner_id\", 'name', NEW.\"name\", 'archived', NEW.\"archived\"), (SELECT v FROM _dd_row WHERE tbl = 'list' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_list_u\" AFTER UPDATE ON \"list\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1 AND (OLD.\"owner_id\" IS NOT NEW.\"owner_id\" OR OLD.\"name\" IS NOT NEW.\"name\" OR OLD.\"archived\" IS NOT NEW.\"archived\")\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'list', CAST(NEW.\"id\" AS TEXT), 'u', json_object('id', OLD.\"id\", 'owner_id', OLD.\"owner_id\", 'name', OLD.\"name\", 'archived', OLD.\"archived\"), json_object('id', NEW.\"id\", 'owner_id', NEW.\"owner_id\", 'name', NEW.\"name\", 'archived', NEW.\"archived\"), (SELECT v FROM _dd_row WHERE tbl = 'list' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_list_d\" AFTER DELETE ON \"list\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'list', CAST(OLD.\"id\" AS TEXT), 'd', json_object('id', OLD.\"id\", 'owner_id', OLD.\"owner_id\", 'name', OLD.\"name\", 'archived', OLD.\"archived\"), NULL, (SELECT v FROM _dd_row WHERE tbl = 'list' AND pk = CAST(OLD.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_list_k\" BEFORE UPDATE OF \"id\" ON \"list\" WHEN OLD.\"id\" IS NOT NEW.\"id\"\nBEGIN\n  SELECT RAISE(ABORT, 'deltadb: primary key of list is immutable (delete and insert instead)');\nEND",
+    "DROP TRIGGER IF EXISTS \"_dd_note_i\"",
+    "DROP TRIGGER IF EXISTS \"_dd_note_u\"",
+    "DROP TRIGGER IF EXISTS \"_dd_note_d\"",
+    "DROP TRIGGER IF EXISTS \"_dd_note_k\"",
+    "CREATE TRIGGER \"_dd_note_i\" AFTER INSERT ON \"note\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'note', CAST(NEW.\"id\" AS TEXT), 'i', NULL, json_object('id', NEW.\"id\", 'owner_id', NEW.\"owner_id\", 'body', NEW.\"body\", 'color', NEW.\"color\"), (SELECT v FROM _dd_row WHERE tbl = 'note' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_note_u\" AFTER UPDATE ON \"note\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1 AND (OLD.\"owner_id\" IS NOT NEW.\"owner_id\" OR OLD.\"body\" IS NOT NEW.\"body\" OR OLD.\"color\" IS NOT NEW.\"color\")\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'note', CAST(NEW.\"id\" AS TEXT), 'u', json_object('id', OLD.\"id\", 'owner_id', OLD.\"owner_id\", 'body', OLD.\"body\", 'color', OLD.\"color\"), json_object('id', NEW.\"id\", 'owner_id', NEW.\"owner_id\", 'body', NEW.\"body\", 'color', NEW.\"color\"), (SELECT v FROM _dd_row WHERE tbl = 'note' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_note_d\" AFTER DELETE ON \"note\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'note', CAST(OLD.\"id\" AS TEXT), 'd', json_object('id', OLD.\"id\", 'owner_id', OLD.\"owner_id\", 'body', OLD.\"body\", 'color', OLD.\"color\"), NULL, (SELECT v FROM _dd_row WHERE tbl = 'note' AND pk = CAST(OLD.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_note_k\" BEFORE UPDATE OF \"id\" ON \"note\" WHEN OLD.\"id\" IS NOT NEW.\"id\"\nBEGIN\n  SELECT RAISE(ABORT, 'deltadb: primary key of note is immutable (delete and insert instead)');\nEND",
+    "DROP TRIGGER IF EXISTS \"_dd_task_i\"",
+    "DROP TRIGGER IF EXISTS \"_dd_task_u\"",
+    "DROP TRIGGER IF EXISTS \"_dd_task_d\"",
+    "DROP TRIGGER IF EXISTS \"_dd_task_k\"",
+    "CREATE TRIGGER \"_dd_task_i\" AFTER INSERT ON \"task\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'task', CAST(NEW.\"id\" AS TEXT), 'i', NULL, json_object('id', NEW.\"id\", 'list_id', NEW.\"list_id\", 'owner_id', NEW.\"owner_id\", 'title', NEW.\"title\", 'done', NEW.\"done\", 'assignee', NEW.\"assignee\", 'qty', NEW.\"qty\"), (SELECT v FROM _dd_row WHERE tbl = 'task' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_task_u\" AFTER UPDATE ON \"task\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1 AND (OLD.\"list_id\" IS NOT NEW.\"list_id\" OR OLD.\"owner_id\" IS NOT NEW.\"owner_id\" OR OLD.\"title\" IS NOT NEW.\"title\" OR OLD.\"done\" IS NOT NEW.\"done\" OR OLD.\"assignee\" IS NOT NEW.\"assignee\" OR OLD.\"qty\" IS NOT NEW.\"qty\")\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'task', CAST(NEW.\"id\" AS TEXT), 'u', json_object('id', OLD.\"id\", 'list_id', OLD.\"list_id\", 'owner_id', OLD.\"owner_id\", 'title', OLD.\"title\", 'done', OLD.\"done\", 'assignee', OLD.\"assignee\", 'qty', OLD.\"qty\"), json_object('id', NEW.\"id\", 'list_id', NEW.\"list_id\", 'owner_id', NEW.\"owner_id\", 'title', NEW.\"title\", 'done', NEW.\"done\", 'assignee', NEW.\"assignee\", 'qty', NEW.\"qty\"), (SELECT v FROM _dd_row WHERE tbl = 'task' AND pk = CAST(NEW.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_task_d\" AFTER DELETE ON \"task\" WHEN (SELECT v FROM _dd_ctl WHERE k = 'capture') = 1\nBEGIN\n  INSERT INTO _dd_log(txn, tbl, pk, op, old, new, base)\n  VALUES ((SELECT v FROM _dd_ctl WHERE k = 'txn'), 'task', CAST(OLD.\"id\" AS TEXT), 'd', json_object('id', OLD.\"id\", 'list_id', OLD.\"list_id\", 'owner_id', OLD.\"owner_id\", 'title', OLD.\"title\", 'done', OLD.\"done\", 'assignee', OLD.\"assignee\", 'qty', OLD.\"qty\"), NULL, (SELECT v FROM _dd_row WHERE tbl = 'task' AND pk = CAST(OLD.\"id\" AS TEXT)));\nEND",
+    "CREATE TRIGGER \"_dd_task_k\" BEFORE UPDATE OF \"id\" ON \"task\" WHEN OLD.\"id\" IS NOT NEW.\"id\"\nBEGIN\n  SELECT RAISE(ABORT, 'deltadb: primary key of task is immutable (delete and insert instead)');\nEND"
+   ],
+   "compat": "additive",
+   "data": false
+  }
+ ]
+}

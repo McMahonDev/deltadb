@@ -1,0 +1,2484 @@
+{
+ "version": 1,
+ "config": "tests/fixtures/todo (rules: tests/fixtures/todo/rules.ts)",
+ "start": 1700000000000,
+ "vectors": [
+  {
+   "name": "hello-snapshot-respects-read-policy",
+   "about": "Hello without a cursor gets a snapshot of each slice, filtered by the read policy of THIS principal (alice sees her lists, bob his, the admin all). Every row carries `v`, the commit seq that last changed it.",
+   "seed": [
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l1",
+      "alice",
+      "A"
+     ]
+    },
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l2",
+      "bob",
+      "B"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "A",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "connect": "B",
+     "principal": {
+      "userId": "bob",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "B",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "B": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l2",
+           "v": 1,
+           "d": {
+            "id": "l2",
+            "owner_id": "bob",
+            "name": "B",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "connect": "R",
+     "principal": {
+      "userId": "root",
+      "role": "admin"
+     },
+     "expect": {}
+    },
+    {
+     "send": "R",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "R": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "A",
+            "archived": 0
+           }
+          },
+          {
+           "t": "list",
+           "k": "l2",
+           "v": 1,
+           "d": {
+            "id": "l2",
+            "owner_id": "bob",
+            "name": "B",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "write-fan-out-and-ack",
+   "about": "A write is applied in one commit with one seq. The writer receives the commit with `ack`; other sockets receive only the rows that concern THEIR slices (bob's socket gets nothing for alice's list).",
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 0,
+         "schema": 0,
+         "reset": true,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "connect": "A2",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A2",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A2": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 0,
+         "schema": 0,
+         "reset": true,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "connect": "B",
+     "principal": {
+      "userId": "bob",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "B",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "B": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 0,
+         "schema": 0,
+         "reset": true,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "b1",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "l1",
+        "o": "i",
+        "row": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "Groceries",
+         "archived": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 1,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "Groceries",
+            "archived": 0
+           }
+          }
+         ],
+         "ack": {
+          "id": "b1",
+          "ok": true
+         }
+        }
+       ]
+      },
+      "A2": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 1,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "Groceries",
+            "archived": 0
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "B": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 1,
+         "changes": []
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "duplicate-batch-is-acknowledged-again",
+   "about": "Sending the same (clientId, batch id) twice applies it once: the second answer is an ack with `duplicate: true` and the original seq. Reconnecting clients resend unacknowledged batches, so this is the idempotency guarantee.",
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 0,
+         "schema": 0,
+         "reset": true,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "b1",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "l1",
+        "o": "i",
+        "row": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "once",
+         "archived": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 1,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "once",
+            "archived": 0
+           }
+          }
+         ],
+         "ack": {
+          "id": "b1",
+          "ok": true
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "close": "A",
+     "expect": {}
+    },
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": 1,
+      "epoch": "id-0001",
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "delta",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "b1",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "l1",
+        "o": "i",
+        "row": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "once",
+         "archived": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "b1",
+         "ok": true,
+         "seq": 1,
+         "duplicate": true
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "refusals-are-logged-and-classified",
+   "about": "Each refusal is an `ack` with ok:false, a `reason` and, for conflicts, a conflict-log id; the log row is a normal change to `dd_conflict`. Reasons covered: stale_base (the row moved), policy (twice: a rule said no; an onWrite hook threw), unique, check, not_found (also what a row the principal may not read looks like), forbidden (server-only table).",
+   "seed": [
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l1",
+      "alice",
+      "A"
+     ]
+    },
+    {
+     "sql": "INSERT INTO task(id, list_id, owner_id, title) VALUES ('t1','l1','alice','milk')"
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "A",
+            "archived": 0
+           }
+          },
+          {
+           "t": "task",
+           "k": "t1",
+           "v": 1,
+           "d": {
+            "id": "t1",
+            "list_id": "l1",
+            "owner_id": "alice",
+            "title": "milk",
+            "done": 0,
+            "assignee": null,
+            "qty": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "UPDATE list SET name = 'moved' WHERE id = 'l1'"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 2,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 2,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "moved",
+            "archived": 0
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "r1",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "l1",
+        "o": "u",
+        "set": {
+         "name": "late"
+        },
+        "base": 1
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "r1",
+         "ok": false,
+         "seq": 3,
+         "reason": "stale_base",
+         "detail": "list/l1 changed (now v2) since you read it (v1)",
+         "opIndex": 0,
+         "conflict": "id-0002"
+        },
+        {
+         "t": "change",
+         "seq": 3,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0002",
+           "v": 3,
+           "d": {
+            "id": "id-0002",
+            "batch_id": "r1",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "list",
+            "pk": "l1",
+            "op": "u",
+            "reason": "stale_base",
+            "detail": "list/l1 changed (now v2) since you read it (v1)",
+            "base_v": 1,
+            "current_v": 2,
+            "attempted": "[{\"t\":\"list\",\"k\":\"l1\",\"o\":\"u\",\"set\":{\"name\":\"late\"},\"base\":1}]",
+            "current": "{\"id\":\"l1\",\"owner_id\":\"alice\",\"name\":\"moved\",\"archived\":0}",
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 2,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "r2",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "task",
+        "k": "t3",
+        "o": "i",
+        "row": {
+         "id": "t3",
+         "list_id": "l1",
+         "owner_id": "bob",
+         "title": "not mine",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "r2",
+         "ok": false,
+         "seq": 4,
+         "reason": "policy",
+         "detail": "you can only create your own tasks",
+         "opIndex": 0,
+         "conflict": "id-0003"
+        },
+        {
+         "t": "change",
+         "seq": 4,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0003",
+           "v": 4,
+           "d": {
+            "id": "id-0003",
+            "batch_id": "r2",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "task",
+            "pk": "t3",
+            "op": "i",
+            "reason": "policy",
+            "detail": "you can only create your own tasks",
+            "base_v": null,
+            "current_v": null,
+            "attempted": "[{\"t\":\"task\",\"k\":\"t3\",\"o\":\"i\",\"row\":{\"id\":\"t3\",\"list_id\":\"l1\",\"owner_id\":\"bob\",\"title\":\"not mine\",\"done\":0,\"assignee\":null,\"qty\":0},\"base\":null}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 3,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "r3",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "task",
+        "k": "t2",
+        "o": "i",
+        "row": {
+         "id": "t2",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "milk",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "r3",
+         "ok": false,
+         "seq": 5,
+         "reason": "unique",
+         "detail": "task.list_id, task.title",
+         "opIndex": 0,
+         "conflict": "id-0004"
+        },
+        {
+         "t": "change",
+         "seq": 5,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0004",
+           "v": 5,
+           "d": {
+            "id": "id-0004",
+            "batch_id": "r3",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "task",
+            "pk": "t2",
+            "op": "i",
+            "reason": "unique",
+            "detail": "task.list_id, task.title",
+            "base_v": null,
+            "current_v": null,
+            "attempted": "[{\"t\":\"task\",\"k\":\"t2\",\"o\":\"i\",\"row\":{\"id\":\"t2\",\"list_id\":\"l1\",\"owner_id\":\"alice\",\"title\":\"milk\",\"done\":0,\"assignee\":null,\"qty\":0},\"base\":null}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 4,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "r4",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "task",
+        "k": "t1",
+        "o": "u",
+        "set": {
+         "qty": -1
+        },
+        "base": 1
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "r4",
+         "ok": false,
+         "seq": 6,
+         "reason": "check",
+         "detail": "task_qty_nonneg",
+         "opIndex": 0,
+         "conflict": "id-0005"
+        },
+        {
+         "t": "change",
+         "seq": 6,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0005",
+           "v": 6,
+           "d": {
+            "id": "id-0005",
+            "batch_id": "r4",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "task",
+            "pk": "t1",
+            "op": "u",
+            "reason": "check",
+            "detail": "task_qty_nonneg",
+            "base_v": 1,
+            "current_v": 1,
+            "attempted": "[{\"t\":\"task\",\"k\":\"t1\",\"o\":\"u\",\"set\":{\"qty\":-1},\"base\":1}]",
+            "current": "{\"id\":\"t1\",\"list_id\":\"l1\",\"owner_id\":\"alice\",\"title\":\"milk\",\"done\":0,\"assignee\":null,\"qty\":0}",
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 5,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "r5",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "nope",
+        "o": "u",
+        "set": {
+         "name": "x"
+        },
+        "base": 1
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "r5",
+         "ok": false,
+         "seq": 7,
+         "reason": "not_found",
+         "detail": "list/nope no longer exists",
+         "opIndex": 0,
+         "conflict": "id-0006"
+        },
+        {
+         "t": "change",
+         "seq": 7,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0006",
+           "v": 7,
+           "d": {
+            "id": "id-0006",
+            "batch_id": "r5",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "list",
+            "pk": "nope",
+            "op": "u",
+            "reason": "not_found",
+            "detail": "list/nope no longer exists",
+            "base_v": 1,
+            "current_v": null,
+            "attempted": "[{\"t\":\"list\",\"k\":\"nope\",\"o\":\"u\",\"set\":{\"name\":\"x\"},\"base\":1}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 6,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "r6",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "audit",
+        "k": "a1",
+        "o": "i",
+        "row": {
+         "id": "a1",
+         "what": "x"
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "r6",
+         "ok": false,
+         "seq": 8,
+         "reason": "forbidden",
+         "detail": "audit is read-only to clients",
+         "opIndex": 0,
+         "conflict": "id-0007"
+        },
+        {
+         "t": "change",
+         "seq": 8,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0007",
+           "v": 8,
+           "d": {
+            "id": "id-0007",
+            "batch_id": "r6",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "audit",
+            "pk": "a1",
+            "op": "i",
+            "reason": "forbidden",
+            "detail": "audit is read-only to clients",
+            "base_v": null,
+            "current_v": null,
+            "attempted": "[{\"t\":\"audit\",\"k\":\"a1\",\"o\":\"i\",\"row\":{\"id\":\"a1\",\"what\":\"x\"},\"base\":null}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 7,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "r7",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "task",
+        "k": "t4",
+        "o": "i",
+        "row": {
+         "id": "t4",
+         "list_id": "l1",
+         "owner_id": "alice",
+         "title": "boom",
+         "done": 0,
+         "assignee": null,
+         "qty": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "r7",
+         "ok": false,
+         "seq": 9,
+         "reason": "policy",
+         "detail": "the title boom is not allowed",
+         "opIndex": 0,
+         "conflict": "id-0008"
+        },
+        {
+         "t": "change",
+         "seq": 9,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0008",
+           "v": 9,
+           "d": {
+            "id": "id-0008",
+            "batch_id": "r7",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "task",
+            "pk": "t4",
+            "op": "i",
+            "reason": "policy",
+            "detail": "the title boom is not allowed",
+            "base_v": null,
+            "current_v": null,
+            "attempted": "[{\"t\":\"task\",\"k\":\"t4\",\"o\":\"i\",\"row\":{\"id\":\"t4\",\"list_id\":\"l1\",\"owner_id\":\"alice\",\"title\":\"boom\",\"done\":0,\"assignee\":null,\"qty\":0},\"base\":null}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 8,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "shapes-and-subscription-errors",
+   "about": "`sub` adds a slice (answered by `subsync`), `unsub` drops it. A slice the principal may not have is answered with `suberr` and a code: not_synced (no read rule), unknown_table, bad_predicate, unknown_column, too_many_subs.",
+   "limits": {
+    "maxSubs": 3
+   },
+   "seed": [
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l1",
+      "alice",
+      "A"
+     ]
+    },
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l2",
+      "alice",
+      "B"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": []
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "one",
+       "table": "list",
+       "where": {
+        "f": "name",
+        "op": "=",
+        "v": "A"
+       }
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "subsync",
+         "id": "one",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "A",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "audit",
+       "table": "audit"
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "audit",
+         "code": "not_synced"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "nope",
+       "table": "nonexistent"
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "nope",
+         "code": "unknown_table"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "col",
+       "table": "list",
+       "where": {
+        "f": "no_such_column",
+        "op": "=",
+        "v": 1
+       }
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "col",
+         "code": "bad_predicate"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "two",
+       "table": "task"
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "subsync",
+         "id": "two",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "three",
+       "table": "note"
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "subsync",
+         "id": "three",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "sub",
+      "sub": {
+       "id": "four",
+       "table": "list"
+      }
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "suberr",
+         "id": "four",
+         "code": "too_many_subs"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "unsub",
+      "id": "one"
+     },
+     "expect": {}
+    }
+   ]
+  },
+  {
+   "name": "delta-after-reconnect",
+   "about": "Hello with the previous cursor and epoch gets a delta: the rows changed since, as complete states (`d` null for rows that left the slice or were deleted). Changes the client was not allowed to read never appear.",
+   "seed": [
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l1",
+      "alice",
+      "A"
+     ]
+    },
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l2",
+      "bob",
+      "B"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "A",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "close": "A",
+     "expect": {}
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "UPDATE list SET name = 'A2' WHERE id = 'l1'"
+       },
+       {
+        "sql": "UPDATE list SET name = 'B2' WHERE id = 'l2'"
+       }
+      ]
+     },
+     "expect": {}
+    },
+    {
+     "ingest": {
+      "statements": [
+       {
+        "sql": "DELETE FROM list WHERE id = 'l1'"
+       }
+      ]
+     },
+     "expect": {}
+    },
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": 1,
+      "epoch": "id-0001",
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "delta",
+         "epoch": "id-0001",
+         "seq": 3,
+         "schema": 0,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l2",
+           "v": 2,
+           "d": null
+          },
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 3,
+           "d": null
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hello-gates",
+   "about": "Hello is checked before anything is sent: an unsupported protocol version closes with 4400; a client whose schema is AHEAD of the hub closes with 4402 (the hub has not deployed it yet); no hello within the first frame closes with 1003; garbage is refused.",
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 99,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "error",
+         "code": "unsupported_version",
+         "message": "v1 only"
+        }
+       ],
+       "closed": {
+        "code": 4400
+       }
+      }
+     }
+    },
+    {
+     "connect": "B",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "B",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 7,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "B": {
+       "frames": [
+        {
+         "t": "error",
+         "code": "server_behind",
+         "message": "client schema 7 > server 0"
+        }
+       ],
+       "closed": {
+        "code": 4402
+       }
+      }
+     }
+    },
+    {
+     "connect": "C",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "C",
+     "frame": {
+      "t": "write",
+      "id": "early",
+      "at": 1700000000000,
+      "ops": []
+     },
+     "expect": {
+      "C": {
+       "frames": [
+        {
+         "t": "error",
+         "code": "not_ready",
+         "message": "hello first"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "connect": "D",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "sendRaw": "D",
+     "text": "not json",
+     "expect": {
+      "D": {
+       "frames": [],
+       "closed": {
+        "code": 1003
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "epoch-mismatch-resets",
+   "about": "A hello whose epoch is not the hub's (the hub was restored or rebuilt) gets a snapshot with `reset: true` instead of a delta, whatever its cursor says.",
+   "seed": [
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l1",
+      "alice",
+      "A"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "A",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "close": "A",
+     "expect": {}
+    },
+    {
+     "restart": true,
+     "tamperEpoch": true,
+     "expect": {}
+    },
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": 1,
+      "epoch": "id-0001",
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "epoch-after-restore",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "alice",
+            "name": "A",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "conflict-log-visibility",
+   "about": "The writer sees their own conflict-log entries; an admin sees everyone's; a third user sees none. The log never contains a row the writer could not have read (`current` is null for rows outside their read policy).",
+   "seed": [
+    {
+     "sql": "INSERT INTO list(id, owner_id, name) VALUES (?, ?, ?)",
+     "params": [
+      "l1",
+      "bob",
+      "bob's list"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "connect": "B",
+     "principal": {
+      "userId": "bob",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "B",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "B": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "bob",
+            "name": "bob's list",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "connect": "R",
+     "principal": {
+      "userId": "root",
+      "role": "admin"
+     },
+     "expect": {}
+    },
+    {
+     "send": "R",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "R": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 1,
+         "schema": 0,
+         "reset": true,
+         "changes": [
+          {
+           "t": "list",
+           "k": "l1",
+           "v": 1,
+           "d": {
+            "id": "l1",
+            "owner_id": "bob",
+            "name": "bob's list",
+            "archived": 0
+           }
+          }
+         ],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "c1",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "l1",
+        "o": "u",
+        "set": {
+         "name": "hijack"
+        },
+        "base": 1
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "c1",
+         "ok": false,
+         "seq": 2,
+         "reason": "not_found",
+         "detail": "list/l1 no longer exists",
+         "opIndex": 0,
+         "conflict": "id-0002"
+        },
+        {
+         "t": "change",
+         "seq": 2,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0002",
+           "v": 2,
+           "d": {
+            "id": "id-0002",
+            "batch_id": "c1",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "list",
+            "pk": "l1",
+            "op": "u",
+            "reason": "not_found",
+            "detail": "list/l1 no longer exists",
+            "base_v": 1,
+            "current_v": null,
+            "attempted": "[{\"t\":\"list\",\"k\":\"l1\",\"o\":\"u\",\"set\":{\"name\":\"hijack\"},\"base\":1}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 1,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "B": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 2,
+         "changes": []
+        }
+       ]
+      },
+      "R": {
+       "frames": [
+        {
+         "t": "change",
+         "seq": 2,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0002",
+           "v": 2,
+           "d": {
+            "id": "id-0002",
+            "batch_id": "c1",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "list",
+            "pk": "l1",
+            "op": "u",
+            "reason": "not_found",
+            "detail": "list/l1 no longer exists",
+            "base_v": 1,
+            "current_v": null,
+            "attempted": "[{\"t\":\"list\",\"k\":\"l1\",\"o\":\"u\",\"set\":{\"name\":\"hijack\"},\"base\":1}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 1,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "too-large-and-bad-values",
+   "about": "Limits are enforced per batch: more ops than `maxOpsPerBatch` is refused as too_large; values must be JSON scalars (an object where a scalar belongs is bad_value).",
+   "limits": {
+    "maxOpsPerBatch": 2
+   },
+   "steps": [
+    {
+     "connect": "A",
+     "principal": {
+      "userId": "alice",
+      "role": "member"
+     },
+     "expect": {}
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "hello",
+      "v": 1,
+      "clientId": "c1",
+      "schema": 0,
+      "lastSeq": null,
+      "epoch": null,
+      "subs": [
+       {
+        "id": "lists",
+        "table": "list"
+       },
+       {
+        "id": "tasks",
+        "table": "task"
+       },
+       {
+        "id": "conflicts",
+        "table": "dd_conflict"
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "sync",
+         "mode": "snapshot",
+         "epoch": "id-0001",
+         "seq": 0,
+         "schema": 0,
+         "reset": true,
+         "changes": [],
+         "done": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "big",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "l1",
+        "o": "i",
+        "row": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": "x",
+         "archived": 0
+        },
+        "base": null
+       },
+       {
+        "t": "list",
+        "k": "l2",
+        "o": "i",
+        "row": {
+         "id": "l2",
+         "owner_id": "alice",
+         "name": "x",
+         "archived": 0
+        },
+        "base": null
+       },
+       {
+        "t": "list",
+        "k": "l3",
+        "o": "i",
+        "row": {
+         "id": "l3",
+         "owner_id": "alice",
+         "name": "x",
+         "archived": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "big",
+         "ok": false,
+         "seq": 0,
+         "reason": "too_large",
+         "detail": "batch of 3 ops / 360 bytes exceeds the hub's limits (2 ops, 1048576 bytes)"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "send": "A",
+     "frame": {
+      "t": "write",
+      "id": "odd",
+      "at": 1700000000000,
+      "ops": [
+       {
+        "t": "list",
+        "k": "l1",
+        "o": "i",
+        "row": {
+         "id": "l1",
+         "owner_id": "alice",
+         "name": {
+          "not": "a scalar"
+         },
+         "archived": 0
+        },
+        "base": null
+       }
+      ]
+     },
+     "expect": {
+      "A": {
+       "frames": [
+        {
+         "t": "ack",
+         "id": "odd",
+         "ok": false,
+         "seq": 1,
+         "reason": "bad_value",
+         "detail": "list.name must be a string, number, boolean or null (JSON goes in as text)",
+         "opIndex": 0,
+         "conflict": "id-0002"
+        },
+        {
+         "t": "change",
+         "seq": 1,
+         "changes": [
+          {
+           "t": "dd_conflict",
+           "k": "id-0002",
+           "v": 1,
+           "d": {
+            "id": "id-0002",
+            "batch_id": "odd",
+            "client_id": "c1",
+            "user_id": "alice",
+            "tbl": "list",
+            "pk": "l1",
+            "op": "i",
+            "reason": "bad_value",
+            "detail": "list.name must be a string, number, boolean or null (JSON goes in as text)",
+            "base_v": null,
+            "current_v": null,
+            "attempted": "[{\"t\":\"list\",\"k\":\"l1\",\"o\":\"i\",\"row\":{\"id\":\"l1\",\"owner_id\":\"alice\",\"name\":{\"not\":\"a scalar\"},\"archived\":0},\"base\":null}]",
+            "current": null,
+            "attempted_at": 1700000000000,
+            "arrived_at": 1700000000000,
+            "arrived_seq": 0,
+            "status": "open",
+            "resolved_by": null,
+            "resolved_at": null,
+            "note": null
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

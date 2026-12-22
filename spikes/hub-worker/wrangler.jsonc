@@ -1,0 +1,10 @@
+{
+  // LOCAL ONLY (wrangler dev). Nothing is deployed anywhere.
+  "name": "deltadb-hub-spike",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "LEAGUE", "class_name": "LeagueHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LeagueHub"] }],
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }]
+}

@@ -1,0 +1,15 @@
+{
+  // THROWAWAY (phase 2, 2026-12-15, approved for ONE run): one sport Durable Object under many sockets and an ingest burst of live-scoring
+  // rows, then deleted (deleted_classes migration + wrangler delete, confirmed through the API). Durable Objects only: no D1, R2, KV, Queues,
+  // routes or secrets; fake data only; every request needs ?key=<random test key passed at deploy time with --var>.
+  // Do not deploy this to a real account without a new approval, a new key and a reason.
+  "name": "deltadb-spike-tmp3",
+  "main": "sport-worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "limits": { "cpu_ms": 120000 },
+  "durable_objects": { "bindings": [{ "name": "SPORT", "class_name": "SportHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SportHub"] }]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797383536108,
+      "tag": "0000_sport_init",
+      "breakpoints": true
+    }
+  ]
+}

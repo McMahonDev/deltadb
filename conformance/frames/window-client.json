@@ -1,0 +1,7426 @@
+{
+ "version": 1,
+ "migrations": "mail.migrations.json",
+ "vectors": [
+  {
+   "name": "window-opens-and-reports-its-bound",
+   "about": "A window is a slice with an order and a size. The hello carries it WITHOUT a bound; the snapshot answers with the newest 4 rows of the folder (m10..m07), and on its last frame `wins` says where the window now ends (`bound` is the key of m07) and how many rows lie beyond it. The rows of the other folder are not held.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 4
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 4
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 4,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-live-enter-and-leave",
+   "about": "A new message newer than everything enters the window (the window holds 5, one more than its size: within the slack, nothing is trimmed); when it is moved to another folder the hub sends `d: null` and the row leaves.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 4,
+      "slack": 1
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 4
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 4,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m13",
+        "v": 2,
+        "d": {
+         "id": "m13",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 13,
+         "message_id": "",
+         "thread_id": "t-m13",
+         "subject": "subject m13",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m13",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 13,
+         "message_id": "",
+         "thread_id": "t-m13",
+         "subject": "subject m13",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 5,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 3,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m13",
+        "v": 3,
+        "d": null
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 3,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-grows-then-trims-and-sends-the-new-bound",
+   "about": "Three arrivals make the window hold 7 rows, more than its size 4 plus the slack (1). The client narrows the window to its 4 newest rows, deletes the other three and sends `rebound` with the key of its new last row. A message older than that bound arrives afterwards and the hub does not send it.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 4,
+      "slack": 1
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 4
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 4,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m13",
+        "v": 2,
+        "d": {
+         "id": "m13",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 13,
+         "message_id": "",
+         "thread_id": "t-m13",
+         "subject": "subject m13",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m14",
+        "v": 2,
+        "d": {
+         "id": "m14",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 14,
+         "message_id": "",
+         "thread_id": "t-m14",
+         "subject": "subject m14",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m15",
+        "v": 2,
+        "d": {
+         "id": "m15",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 15,
+         "message_id": "",
+         "thread_id": "t-m15",
+         "subject": "subject m15",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ]
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "rebound",
+        "id": "inbox",
+        "bound": {
+         "s": 1000,
+         "i": "m10"
+        }
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m13",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 13,
+         "message_id": "",
+         "thread_id": "t-m13",
+         "subject": "subject m13",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m14",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 14,
+         "message_id": "",
+         "thread_id": "t-m14",
+         "subject": "subject m14",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m15",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 15,
+         "message_id": "",
+         "thread_id": "t-m15",
+         "subject": "subject m15",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 1000,
+         "i": "m10"
+        },
+        "remaining": 9,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 3,
+      "changes": []
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m13",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 13,
+         "message_id": "",
+         "thread_id": "t-m13",
+         "subject": "subject m13",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m14",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 14,
+         "message_id": "",
+         "thread_id": "t-m14",
+         "subject": "subject m14",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m15",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 15,
+         "message_id": "",
+         "thread_id": "t-m15",
+         "subject": "subject m15",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 3,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 1000,
+         "i": "m10"
+        },
+        "remaining": 9,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-refills-what-left",
+   "about": "A message leaves the window (it was archived on another device): the client now holds 3 of its 4 and more exist beyond the bound, so it sends `extend` for exactly 1 row; the answer is a `subsync` with the next row, the new bound and the new remaining.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 4
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 4
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 4,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 2,
+        "d": null
+       }
+      ]
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "extend",
+        "id": "inbox",
+        "more": 1
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 3,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": true
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "subsync",
+      "id": "inbox",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 2,
+      "schema": 1,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m06",
+        "v": 1,
+        "d": {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "bound": {
+       "s": 600,
+       "i": "m06"
+      },
+      "remaining": 5
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 600,
+         "i": "m06"
+        },
+        "remaining": 5,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-scroll-back-extends-to-the-end",
+   "about": "The app scrolls back: `extend` of 3 sends `{t: extend, more: 3}`, the answer brings the next 3 rows and moves the bound. The second `extend` finds only 3 rows left: fewer than asked means the end of the data, so the bound is `null` (complete).",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 4
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 4
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 4,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "extend": {
+      "id": "inbox",
+      "more": 3
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "extend",
+        "id": "inbox",
+        "more": 3
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 7,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": true
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "subsync",
+      "id": "inbox",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m06",
+        "v": 1,
+        "d": {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m05",
+        "v": 1,
+        "d": {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m04",
+        "v": 1,
+        "d": {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "bound": {
+       "s": 400,
+       "i": "m04"
+      },
+      "remaining": 3
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 7,
+        "target": 7,
+        "bound": {
+         "s": 400,
+         "i": "m04"
+        },
+        "remaining": 3,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "extend": {
+      "id": "inbox",
+      "more": 3
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "extend",
+        "id": "inbox",
+        "more": 3
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 7,
+        "target": 10,
+        "bound": {
+         "s": 400,
+         "i": "m04"
+        },
+        "remaining": 3,
+        "complete": false,
+        "loading": true
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "subsync",
+      "id": "inbox",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m03",
+        "v": 1,
+        "d": {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m02",
+        "v": 1,
+        "d": {
+         "id": "m02",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 2,
+         "message_id": "",
+         "thread_id": "t-m02",
+         "subject": "subject m02",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 200,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m01",
+        "v": 1,
+        "d": {
+         "id": "m01",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 1,
+         "message_id": "",
+         "thread_id": "t-m01",
+         "subject": "subject m01",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 100,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "bound": null,
+      "remaining": 0
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m01",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 1,
+         "message_id": "",
+         "thread_id": "t-m01",
+         "subject": "subject m01",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 100,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m02",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 2,
+         "message_id": "",
+         "thread_id": "t-m02",
+         "subject": "subject m02",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 200,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 10,
+        "target": 10,
+        "bound": null,
+        "remaining": 0,
+        "complete": true,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-reconnect-resumes-with-the-bound",
+   "about": "After a disconnect the hello lists the window WITH the bound the client holds, so the hub serves the same range: a delta that carries the arrival, the edit and the departure (the row that left the window comes as `d: null`), and `wins` with the same bound and a fresh `remaining`. The client then refills the gap.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 4
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 4
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 4,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "disconnect": true,
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "offline",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": 1,
+        "epoch": "id-0001",
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 4,
+           "bound": {
+            "s": 700,
+            "i": "m07"
+           }
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "delta",
+      "epoch": "id-0001",
+      "seq": 2,
+      "schema": 1,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 2,
+        "d": null
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 2,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "edited",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m13",
+        "v": 2,
+        "d": {
+         "id": "m13",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 13,
+         "message_id": "",
+         "thread_id": "t-m13",
+         "subject": "subject m13",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "edited",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m13",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 13,
+         "message_id": "",
+         "thread_id": "t-m13",
+         "subject": "subject m13",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 4,
+        "target": 4,
+        "bound": {
+         "s": 700,
+         "i": "m07"
+        },
+        "remaining": 6,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-shrink-keeps-a-row-with-a-pending-write",
+   "about": "Offline, the user flags a message and the app shrinks the window to 3 rows. Rows beyond the new bound are deleted, except the one with a pending write. On reconnect the hello carries the narrower bound; once the hub acknowledged the write the row is outside the window and leaves, and the flag was not lost on the hub.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [
+    "dev-a-b1"
+   ],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 8
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 8
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 8,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m06",
+        "v": 1,
+        "d": {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m05",
+        "v": 1,
+        "d": {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m04",
+        "v": 1,
+        "d": {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m03",
+        "v": 1,
+        "d": {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 300,
+         "i": "m03"
+        },
+        "remaining": 2
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 8,
+        "target": 8,
+        "bound": {
+         "s": 300,
+         "i": "m03"
+        },
+        "remaining": 2,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "disconnect": true,
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "offline",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 8,
+        "target": 8,
+        "bound": {
+         "s": 300,
+         "i": "m03"
+        },
+        "remaining": 2,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "clock": 1700000005000
+    },
+    {
+     "write": [
+      {
+       "sql": "UPDATE message SET flagged = 1 WHERE id = 'm04'",
+       "params": []
+      }
+     ],
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 1,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "offline",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 8,
+        "target": 8,
+        "bound": {
+         "s": 300,
+         "i": "m03"
+        },
+        "remaining": 2,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "shrink": {
+      "id": "inbox",
+      "n": 3
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 1,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "offline",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 3,
+        "target": 3,
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": 1,
+        "epoch": "id-0001",
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 3,
+           "bound": {
+            "s": 800,
+            "i": "m08"
+           }
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 1,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "syncing",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 3,
+        "target": 3,
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "delta",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "changes": [],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7
+       }
+      ]
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "write",
+        "id": "dev-a-b1",
+        "at": 1700000005000,
+        "ops": [
+         {
+          "t": "message",
+          "k": "m04",
+          "o": "u",
+          "set": {
+           "flagged": 1
+          },
+          "base": 1
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 1,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 1,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 3,
+        "target": 3,
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "change",
+      "seq": 2,
+      "changes": [],
+      "ack": {
+       "id": "dev-a-b1",
+       "ok": true
+      }
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 2,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 3,
+        "target": 3,
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "window-pinned-pages-until-complete",
+   "about": "Keep everything: a pinned window asks for one page (3 rows) at a time, as soon as the previous answer arrived, until the hub says the bound is `null`. The window is then complete: every matching row is held.",
+   "clientId": "dev-a",
+   "now": 1700000000000,
+   "uuids": [],
+   "subs": [
+    {
+     "id": "inbox",
+     "table": "message",
+     "where": {
+      "f": "mailbox_id",
+      "op": "=",
+      "v": "box1"
+     },
+     "window": {
+      "order": "date",
+      "dir": "desc",
+      "limit": 3,
+      "page": 3
+     }
+    }
+   ],
+   "tables": [
+    "message"
+   ],
+   "steps": [
+    {
+     "connect": true,
+     "expect": {
+      "sent": [
+       {
+        "t": "hello",
+        "v": 1,
+        "clientId": "dev-a",
+        "schema": 1,
+        "lastSeq": null,
+        "epoch": null,
+        "subs": [
+         {
+          "id": "inbox",
+          "table": "message",
+          "where": {
+           "f": "mailbox_id",
+           "op": "=",
+           "v": "box1"
+          },
+          "window": {
+           "order": "date",
+           "dir": "desc",
+           "limit": 3,
+           "page": 3
+          }
+         }
+        ]
+       }
+      ],
+      "rows": {
+       "message": []
+      },
+      "status": "syncing",
+      "pending": 0,
+      "lastSeq": null,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 0,
+        "target": 3,
+        "bound": "unresolved",
+        "remaining": 0,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "sync",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "reset": true,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m10",
+        "v": 1,
+        "d": {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m09",
+        "v": 1,
+        "d": {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m08",
+        "v": 1,
+        "d": {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "wins": [
+       {
+        "id": "inbox",
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7
+       }
+      ]
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 3,
+        "target": 3,
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7,
+        "complete": false,
+        "loading": false
+       }
+      ]
+     }
+    },
+    {
+     "pin": {
+      "id": "inbox",
+      "on": true
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "extend",
+        "id": "inbox",
+        "more": 3
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 3,
+        "target": "pinned",
+        "bound": {
+         "s": 800,
+         "i": "m08"
+        },
+        "remaining": 7,
+        "complete": false,
+        "loading": true
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "subsync",
+      "id": "inbox",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m07",
+        "v": 1,
+        "d": {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m06",
+        "v": 1,
+        "d": {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m05",
+        "v": 1,
+        "d": {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "bound": {
+       "s": 500,
+       "i": "m05"
+      },
+      "remaining": 4
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "extend",
+        "id": "inbox",
+        "more": 3
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 6,
+        "target": "pinned",
+        "bound": {
+         "s": 500,
+         "i": "m05"
+        },
+        "remaining": 4,
+        "complete": false,
+        "loading": true
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "subsync",
+      "id": "inbox",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m04",
+        "v": 1,
+        "d": {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m03",
+        "v": 1,
+        "d": {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       },
+       {
+        "t": "message",
+        "k": "m02",
+        "v": 1,
+        "d": {
+         "id": "m02",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 2,
+         "message_id": "",
+         "thread_id": "t-m02",
+         "subject": "subject m02",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 200,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "bound": {
+       "s": 200,
+       "i": "m02"
+      },
+      "remaining": 1
+     },
+     "expect": {
+      "sent": [
+       {
+        "t": "extend",
+        "id": "inbox",
+        "more": 3
+       }
+      ],
+      "rows": {
+       "message": [
+        {
+         "id": "m02",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 2,
+         "message_id": "",
+         "thread_id": "t-m02",
+         "subject": "subject m02",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 200,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 9,
+        "target": "pinned",
+        "bound": {
+         "s": 200,
+         "i": "m02"
+        },
+        "remaining": 1,
+        "complete": false,
+        "loading": true
+       }
+      ]
+     }
+    },
+    {
+     "recv": {
+      "t": "subsync",
+      "id": "inbox",
+      "mode": "snapshot",
+      "epoch": "id-0001",
+      "seq": 1,
+      "schema": 1,
+      "changes": [
+       {
+        "t": "message",
+        "k": "m01",
+        "v": 1,
+        "d": {
+         "id": "m01",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 1,
+         "message_id": "",
+         "thread_id": "t-m01",
+         "subject": "subject m01",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 100,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       }
+      ],
+      "done": true,
+      "bound": null,
+      "remaining": 0
+     },
+     "expect": {
+      "sent": [],
+      "rows": {
+       "message": [
+        {
+         "id": "m01",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 1,
+         "message_id": "",
+         "thread_id": "t-m01",
+         "subject": "subject m01",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 100,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m02",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 2,
+         "message_id": "",
+         "thread_id": "t-m02",
+         "subject": "subject m02",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 200,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m03",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 3,
+         "message_id": "",
+         "thread_id": "t-m03",
+         "subject": "subject m03",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 300,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m04",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 4,
+         "message_id": "",
+         "thread_id": "t-m04",
+         "subject": "subject m04",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 400,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m05",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 5,
+         "message_id": "",
+         "thread_id": "t-m05",
+         "subject": "subject m05",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 500,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m06",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 6,
+         "message_id": "",
+         "thread_id": "t-m06",
+         "subject": "subject m06",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 600,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m07",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 7,
+         "message_id": "",
+         "thread_id": "t-m07",
+         "subject": "subject m07",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 700,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m08",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 8,
+         "message_id": "",
+         "thread_id": "t-m08",
+         "subject": "subject m08",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 800,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m09",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 9,
+         "message_id": "",
+         "thread_id": "t-m09",
+         "subject": "subject m09",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 900,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        },
+        {
+         "id": "m10",
+         "account_id": "a",
+         "mailbox_id": "box1",
+         "role": "inbox",
+         "uid": 10,
+         "message_id": "",
+         "thread_id": "t-m10",
+         "subject": "subject m10",
+         "sender": "",
+         "from_addr": "",
+         "to_text": "",
+         "date": 1000,
+         "snippet": "",
+         "unread": 1,
+         "flagged": 0,
+         "answered": 0,
+         "draft": 0,
+         "labels": "[]",
+         "size": 0,
+         "has_attachments": 0,
+         "body_key": null,
+         "snoozed_until": null
+        }
+       ]
+      },
+      "status": "live",
+      "pending": 0,
+      "lastSeq": 1,
+      "rejections": [],
+      "reconnect": false,
+      "errors": [],
+      "windows": [
+       {
+        "id": "inbox",
+        "held": 10,
+        "target": "pinned",
+        "bound": null,
+        "remaining": 0,
+        "complete": true,
+        "loading": false
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deltadb demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="split">
+<header class="top">
+  <strong>deltadb demo</strong>
+  <label>Board <input id="board" data-testid="board" size="14"></label>
+  <button id="fresh" type="button">New board</button>
+  <a id="host" href="#" target="_blank" rel="noopener">Host view</a>
+</header>
+<main>
+  <iframe id="a" title="Device A" data-testid="frame-a"></iframe>
+  <iframe id="b" title="Device B" data-testid="frame-b"></iframe>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const rand = () => "b" + Math.random().toString(36).slice(2, 8);
+  const input = document.getElementById("board");
+  let board = q.get("board") || localStorage.getItem("demo-board") || rand();
+  function load() {
+    localStorage.setItem("demo-board", board);
+    input.value = board;
+    const src = (device, user, role) => "device.html?" + new URLSearchParams({ device, user, role, board, ...(q.get("net") ? { net: q.get("net") } : {}) });
+    document.getElementById("a").src = src("A", "alice", "member");
+    document.getElementById("b").src = src("B", "bob", "member");
+    document.getElementById("host").href = src("H", "host", "admin");
+  }
+  input.addEventListener("change", () => { board = input.value.trim() || rand(); load(); });
+  document.getElementById("fresh").addEventListener("click", () => { board = rand(); load(); });
+  load();
+</script>
+</body>
+</html>

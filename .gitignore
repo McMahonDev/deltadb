@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.tmp/
+spikes/**/dist/
+spikes/a-capture-swift/.build/
+*.sqlite
+*.sqlite-*
+.build-lib/

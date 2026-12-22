@@ -1,0 +1,59 @@
+{
+  "name": "deltadb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SQL-first local-first sync: Drizzle (SQLite) schema as the source of truth, one Cloudflare Durable Object per scope, a Swift and a TypeScript client.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-transform-types --no-warnings --test tests/hub.test.ts tests/windows.test.ts tests/client.test.ts tests/migrate.test.ts tests/scopes.test.ts tests/benchwarmer.test.ts tests/league-server.test.ts tests/league-client.test.ts tests/frames.test.ts tests/reconnect.test.ts",
+    "test:workerd": "node --experimental-transform-types --no-warnings --test --test-timeout=240000 tests/workerd.test.ts",
+    "test:browser": "BROWSER=chromium node --experimental-transform-types --no-warnings --test --test-timeout=150000 tests/browser.test.ts",
+    "test:browser:webkit": "BROWSER=webkit PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 node --experimental-transform-types --no-warnings --test --test-timeout=150000 tests/browser.test.ts",
+    "test:all": "npm run typecheck && npm test && npm run conformance && npm run test:workerd && npm run test:browser && npm run test:browser:webkit",
+    "conformance": "npm run conformance:capture && npm run conformance:predicate && npm run conformance:frames",
+    "conformance:capture": "node --experimental-transform-types --no-warnings spikes/a-capture-node/run.ts",
+    "conformance:predicate": "node --experimental-transform-types --no-warnings conformance/predicate/fuzz.ts",
+    "conformance:frames": "node --experimental-transform-types --no-warnings --test tests/frames.test.ts tests/reconnect.test.ts",
+    "conformance:frames:build": "node --experimental-transform-types --no-warnings conformance/frames/build.ts",
+    "conformance:capture:build": "node --experimental-transform-types --no-warnings conformance/capture/build-vectors.ts",
+    "generate": "deltadb generate",
+    "example:league": "node --experimental-transform-types --no-warnings examples/benchwarmer-league/scenario.ts",
+    "example:mail": "node --experimental-transform-types --no-warnings examples/mail-proving-ground/scenario.ts",
+    "example:mail:generate": "bash examples/mail-proving-ground/gen.sh",
+    "example:league:generate": "bash examples/benchwarmer-league/gen.sh",
+    "spike:a:wasm": "node --experimental-transform-types --no-warnings spikes/a-capture-wasm/run.ts",
+    "spike:a:swift": "bash spikes/a-capture-swift/run.sh",
+    "spike:do": "node --experimental-transform-types --no-warnings spikes/do-probe/run.ts",
+    "spike:fk": "node --experimental-transform-types --no-warnings spikes/do-probe/fk-pragma.ts"
+  },
+  "devDependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
+    "@types/node": "^24.0.0",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "esbuild": "^0.25.0",
+    "playwright": "^1.66.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.173.1"
+  },
+  "bin": {
+    "deltadb": "./bin/deltadb.ts"
+  },
+  "exports": {
+    "./schema": "./src/schema/index.ts",
+    "./migrate": "./src/core/migrate.ts",
+    "./db": "./src/core/db.ts",
+    "./protocol": "./src/core/protocol.ts",
+    "./server": "./src/server/core.ts",
+    "./hub": "./src/server/hub.ts",
+    "./testing": "./src/server/testing.ts",
+    "./client": "./src/client/index.ts",
+    "./client/drizzle": "./src/client/drizzle.ts",
+    "./client/loopback": "./src/client/loopback.ts",
+    "./client/web": "./src/client/web/leader.ts",
+    "./client/web/owner": "./src/client/web/owner.ts",
+    "./node": "./src/core/node.ts",
+    "./cli": "./src/cli.ts"
+  }
+}
