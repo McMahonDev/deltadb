@@ -595,7 +595,7 @@ shape("message").where(eq("mailbox_id", id)).window({ order: "date", dir: "desc"
 
 Automatic: after every change frame or ack that touched the window's table, if it holds fewer than its target and the bound is not null, `extend(missing)` (the user archived five messages: five come in from beyond); if it holds more than `target + slack` (default `max(20, target / 4)`), trim to `target`. Both are one indexed count locally; a pinned window skips the count. A refused request (`rate_limited`) is retried after 400 ms; any other refusal leaves the window as it is.
 
-A window that is released (`removeSub`, or the last user of a ScopeManager slice) deletes its rows like any slice. An app that wants the inbox to survive navigation holds it in the scope's base slices, not per screen.
+A window that is released (`removeSub`, or the last user of a ScopeManager slice while others use the scope) deletes its rows like any slice. A scope nobody uses keeps its slices, so its rows are there when it is used again. An app that wants the inbox to survive navigation holds it in the scope's base slices, not per screen.
 
 ### 23.4 Live behaviour and what a commit costs
 

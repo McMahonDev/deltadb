@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { ScopeManager } from "../src/client/scopes.ts";
 import { openNodeDb } from "../src/core/node.ts";
 import { migrations as userMigrations } from "../examples/benchwarmer-league/generated/user.ts";
+import { HubNetwork } from "../examples/benchwarmer-league/network.ts";
 import { migrations } from "./fixtures/todo/generated.ts";
+import { alice, todoHub } from "./helpers.ts";
 
 const mk = (over: Record<string, unknown> = {}) => {
   const opened: string[] = [], closed: string[] = [];
@@ -71,7 +73,7 @@ test("slices are reference counted per scope: a slice stays while any user of th
   a.release();
   assert.deepEqual(replica.subs().map((s: any) => s.id).sort(), ["lists", "tasks"], "b still needs lists");
   b.release();
-  assert.deepEqual(replica.subs(), []);
+  assert.deepEqual(replica.subs().map((s: any) => s.id).sort(), ["lists", "tasks"], "nobody uses the scope: it keeps what it holds for the next user");
   await m.closeAll();
 });
 
@@ -83,4 +85,99 @@ test("one manager hosts scopes of different kinds: `migrations` may be a functio
   assert.equal(await has(b, "notification"), 1); assert.equal(await has(b, "list"), 0, "the user scope has no list table");
   a.release(); b.release();
   await m.closeAll();
+});
+
+// ---- slices of a scope nobody uses, against a real hub ----------------------------------------------------------------------------
+
+const LISTS = { id: "lists", table: "list" }, TASKS = { id: "tasks", table: "task" };
+/** one device with one scope "L1" on a hub that holds one list and one task; its local database outlives the scope, like a file */
+const online = (t: TestContext, over: Record<string, unknown> = {}) => {
+  const hub = todoHub(), net = new HubNetwork(), db = openNodeDb();
+  net.routes.set("todo/L1", { hub, principal: () => alice });
+  hub.core.ingestRows({ key: "seed", rows: [
+    { t: "list", row: { id: "l1", owner_id: "alice", name: "from the hub" } },
+    { t: "task", row: { id: "t1", list_id: "l1", owner_id: "alice", title: "a task" } },
+  ] });
+  const { m } = mk({ connect: true, openDb: () => db, closeDb: () => {}, url: (k: string) => `ws://hub/todo/${k}/ws?user=alice`, client: { WebSocket: net.WebSocket, keepaliveMs: 0, backoff: { minMs: 5, maxMs: 10 } }, ...over });
+  t.after(() => m.closeAll()); // also when the test fails: an open client keeps reconnecting and the process alive
+  const names = async (h: { query<T>(sql: string): Promise<T[]> }) => (await h.query<{ name: string }>(`SELECT name FROM list ORDER BY id`)).map((r) => r.name);
+  const tasks = async (h: { query<T>(sql: string): Promise<T[]> }) => (await h.query<{ n: number }>(`SELECT count(*) n FROM task`))[0].n;
+  return { m, net, db, hub, names, tasks };
+};
+
+test("a synced scope that was released and closed shows its rows at once when it is used again, also offline", async (t) => {
+  const { m, net, names } = online(t);
+  const h = await m.use("L1", [LISTS]);
+  await h.synced;
+  assert.deepEqual(await names(h), ["from the hub"]);
+  h.release();
+  await sleep(60);
+  assert.deepEqual(m.open(), [], "closed");
+  net.up = false;
+  const again = await m.use("L1", [LISTS]);
+  assert.deepEqual(await names(again), ["from the hub"], "from the local database, before any sync");
+  again.release();
+});
+
+test("a write made just before the release keeps its row on the device after the hub took it", async (t) => {
+  const { m, net, hub, names } = online(t);
+  const h = await m.use("L1", [LISTS]);
+  await h.execute(`INSERT INTO list(id, owner_id, name) VALUES ('l2','alice','written')`);
+  h.release();                                        // before the first sync: the write is acknowledged while nobody uses the scope
+  await sleep(100);
+  assert.deepEqual(m.open(), [], "closed");
+  assert.equal(hub.db.all<{ n: number }>(`SELECT count(*) n FROM list WHERE id = 'l2'`)[0].n, 1, "the hub has the write");
+  net.up = false;
+  const again = await m.use("L1", [LISTS]);
+  assert.deepEqual(await names(again), ["from the hub", "written"]);
+  again.release();
+});
+
+test("a warm scope used again keeps the slices asked for without a new download, and drops the others", async (t) => {
+  const { m, net, names, tasks } = online(t, { idleMs: 10_000 });
+  const h = await m.use("L1", [LISTS, TASKS]);
+  await h.synced;
+  h.release();
+  await net.settle();
+  const again = await m.use("L1", [LISTS]);
+  assert.deepEqual(await names(again), ["from the hub"], "still there");
+  await net.settle();
+  assert.deepEqual(await names(again), ["from the hub"]);
+  assert.equal(await tasks(again), 0, "nobody asked for the tasks again");
+  assert.deepEqual((again as any).replica.subs().map((s: any) => s.id), ["lists"]);
+  again.release();
+});
+
+test("offline, a released slice stays until the scope is connected again; subscribing to it keeps it", async (t) => {
+  const { m, net, names, tasks } = online(t, { idleMs: 10_000 });
+  const h = await m.use("L1", [LISTS, TASKS]);
+  await h.synced;
+  net.up = false;
+  (h as any).client.reconnectNow();
+  await net.settle();
+  assert.equal((await h.info()).online, false);
+  h.release();
+  const again = await m.use("L1", []);
+  await net.settle();
+  assert.deepEqual([await names(again), await tasks(again)], [["from the hub"], 1], "nothing was deleted that could not be fetched again");
+  await again.subscribe(LISTS);
+  net.up = true;
+  m.nudge();
+  await sleep(50); await net.settle();
+  assert.equal((await again.info()).status, "live");
+  assert.deepEqual([await names(again), await tasks(again)], [["from the hub"], 0], "the slice subscribed to stayed, the other one left");
+  again.release();
+});
+
+test("two users releasing together leave the slices of both on the device, whichever goes first", async (t) => {
+  const { m, net, names, tasks } = online(t);
+  const a = await m.use("L1", [LISTS]), b = await m.use("L1", [TASKS]);
+  await a.synced; await net.settle();
+  a.release(); b.release();
+  await sleep(60);
+  assert.deepEqual(m.open(), [], "closed");
+  net.up = false;
+  const again = await m.use("L1", [LISTS, TASKS]);
+  assert.deepEqual([await names(again), await tasks(again)], [["from the hub"], 1]);
+  again.release();
 });
